@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Student Performance Prediction System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,8 +43,9 @@
   #bubbles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
   .orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(2px);
     background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), rgba(186,230,253,.30) 45%, rgba(165,180,252,.10) 72%);
-    border:1.5px solid rgba(56,150,248,.40);
-    box-shadow:inset -14px -18px 34px rgba(125,211,252,.38), inset 8px 10px 22px rgba(255,255,255,.9), 0 24px 44px rgba(59,110,200,.18);
+    border:1.5px solid rgba(34,211,238,.75);
+    box-shadow:inset -14px -18px 34px rgba(125,211,252,.45), inset 8px 10px 22px rgba(255,255,255,.9),
+      0 0 28px rgba(34,211,238,.55), 0 0 64px rgba(124,58,237,.35), 0 24px 44px rgba(59,110,200,.18);
     animation:floaty 9s ease-in-out infinite}
   .orb.o1{width:150px;height:150px;left:4%;top:12%}
   .orb.o2{width:84px;height:84px;right:7%;top:16%;animation-delay:-3s}
@@ -262,12 +263,154 @@
 
   .toast{position:fixed;left:50%;bottom:calc(1.3rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translate(-50%,140%);z-index:50;max-width:min(92vw,480px);padding:.85rem 1.2rem;border-radius:15px;
-    background:rgba(10,16,34,.92);border:1px solid rgba(34,211,238,.5);color:var(--text);font-weight:600;font-size:.93rem;
+    background:rgba(10,16,34,.94);border:1px solid rgba(34,211,238,.5);color:#ffffff;font-weight:600;font-size:.93rem;
     box-shadow:var(--shadow);backdrop-filter:blur(14px);transition:transform .35s cubic-bezier(.2,.9,.25,1);text-align:center}
   .toast.show{transform:translate(-50%,0)}
   footer.foot{max-width:1240px;margin:0 auto;padding:0 1.4rem 2.2rem;color:var(--faint);font-size:.85rem;
     display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;position:relative;z-index:2}
 
+
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .id-row{display:grid;grid-template-columns:1fr 104px;gap:.7rem}
+  .id-preview{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:-.35rem 0 1rem;
+    padding:.6rem .8rem;border-radius:12px;background:rgba(14,165,233,.09);border:1px dashed rgba(2,132,199,.45);
+    font-size:.88rem;color:var(--muted)}
+  .id-preview b{font-family:"JetBrains Mono",monospace;color:#0369a1;font-size:.98rem;word-break:break-all}
+  .login-hint{margin:.7rem 0 0;color:var(--faint);font-size:.84rem;line-height:1.5}
+  .login-hint b{color:var(--muted)}
+  .upload-status{margin-top:1.2rem;padding:1.25rem;text-align:left}
+  .upload-status h4{margin:0 0 .3rem;font-size:1.08rem;font-weight:800;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+  .upload-status .file-meta{color:var(--muted);font-size:.9rem;margin:0 0 .9rem;word-break:break-all}
+  .progress-track{height:14px;border-radius:99px;background:rgba(14,26,51,.10);overflow:hidden;margin-bottom:.55rem}
+  .progress-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),#818cf8,var(--violet));
+    transition:width .35s ease}
+  .progress-fill.done{background:linear-gradient(90deg,#34d399,#059669)}
+  .progress-row{display:flex;justify-content:space-between;gap:1rem;font-size:.88rem;font-weight:700;color:var(--muted)}
+  .stage-list{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.5rem}
+  .stage-list li{display:flex;align-items:center;gap:.6rem;color:var(--faint);font-size:.92rem;font-weight:600}
+  .stage-list li .st-ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    border:1.5px solid var(--line2);background:var(--panel2);font-size:.78rem}
+  .stage-list li.active{color:var(--text)}
+  .stage-list li.active .st-ic{border-color:var(--cyan);color:#0369a1;animation:pulse 1s infinite}
+  .stage-list li.done{color:#047857}
+  .stage-list li.done .st-ic{background:rgba(16,185,129,.15);border-color:rgba(5,150,105,.5);color:#047857;animation:none}
+  .stage-list li.failed{color:#be123c}
+  .stage-list li.failed .st-ic{background:rgba(244,63,94,.10);border-color:rgba(225,29,72,.5);color:#be123c;animation:none}
+  .upload-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.1rem}
+  .preview-list{list-style:none;margin:1rem 0 0;padding:1rem 0 0;border-top:1px dashed var(--line2);display:grid;gap:.45rem}
+  .preview-list li{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.92rem;color:var(--muted)}
+  .preview-list li b{color:var(--text)}
+  .empty .btn{margin-top:1rem}
+  .histo-empty{padding:1.6rem .5rem;text-align:center;color:var(--muted);line-height:1.6}
+
+  /* ---------- multi-page flow ---------- */
+  .page-leave{animation:pageLeave .28s ease both !important}
+  @keyframes pageLeave{to{opacity:0;transform:translateX(-46px) scale(.985)}}
+  @keyframes pageIn{from{opacity:0;transform:translateX(52px) scale(.985)}to{opacity:1;transform:none}}
+  .page-enter{animation:pageIn .55s cubic-bezier(.2,.9,.25,1) both}
+  .view{animation:pageIn .5s cubic-bezier(.2,.9,.25,1) both}
+  .enter-btn{margin-top:2rem;padding:1.05rem 2.2rem;font-size:1.15rem;border-radius:17px}
+  .enter-btn svg{transition:transform .2s}
+  .enter-btn:hover svg{transform:translateX(5px)}
+  .flow-card{padding:1.6rem}
+  .flow-card h3{margin:0 0 1.1rem;font-size:1.15rem;font-weight:800}
+  .flow-list{list-style:none;margin:0;padding:0;display:grid;gap:.85rem}
+  .flow-list li{display:flex;align-items:center;gap:.85rem;font-weight:600;color:var(--muted)}
+  .flow-list li b{color:var(--text)}
+  .flow-list .n{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,var(--cyan),#818cf8);box-shadow:0 10px 22px rgba(56,150,248,.35)}
+  .login-page{min-height:100dvh;display:grid;grid-template-columns:1fr .92fr;gap:2.5rem;align-items:center;
+    max-width:1240px;margin:0 auto;padding:2.2rem 1.4rem 3rem;perspective:1200px}
+  .login-page h2.page-title{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.05;font-weight:900;letter-spacing:-.02em;margin:1rem 0 .8rem;
+    text-shadow:0 2px 0 #dbeafe,0 12px 26px rgba(99,102,241,.28)}
+  .back-btn{display:flex;width:fit-content;margin-bottom:1.2rem}
+  .home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+  .home-card{padding:1.6rem 1.4rem;text-align:left;width:100%;color:var(--text);transition:transform .2s,border-color .2s}
+  .home-card:hover{transform:translateY(-5px);border-color:rgba(34,211,238,.55)}
+  .home-card .hc-icon{width:60px;height:60px;border-radius:19px;display:grid;place-items:center;margin-bottom:1rem;
+    background:linear-gradient(135deg,rgba(125,211,252,.55),rgba(196,181,253,.6));border:1px solid var(--line2);
+    box-shadow:0 16px 32px rgba(59,110,200,.22)}
+  .home-card h4{margin:0 0 .4rem;font-size:1.22rem;font-weight:800}
+  .home-card p{margin:0 0 1rem;color:var(--muted);font-size:.93rem;line-height:1.55}
+  .home-card .hc-go{font-weight:800;color:#0369a1;display:inline-flex;align-items:center;gap:.4rem}
+  .home-card .hc-status{display:block;margin-top:.7rem;color:var(--faint);font-size:.85rem;font-weight:600}
+  @media (max-width:960px){
+    .login-page{grid-template-columns:1fr;gap:1.6rem;padding-top:1.6rem}
+    .home-grid{grid-template-columns:1fr}
+  }
+
+  /* ---------- theme toggle / dark mode ---------- */
+  .theme-toggle{position:fixed;top:1rem;right:1rem;z-index:90;display:inline-flex;align-items:center;gap:.45rem;
+    padding:.55rem .95rem;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);
+    font-weight:800;font-size:.88rem;backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(59,110,200,.25);
+    transition:transform .15s,box-shadow .15s}
+  .theme-toggle:hover{transform:translateY(-2px);box-shadow:0 0 22px rgba(34,211,238,.55),0 14px 32px rgba(59,110,200,.3)}
+  body .hero,body .login-page{padding-top:4.4rem}
+  body .app{padding-top:4.2rem}
+  html,body{overflow-x:clip}
+  main{overflow-x:clip}
+  body.dark{
+    --bg:#060b1d; --bg2:#0a1230;
+    --panel:rgba(13,20,46,.84); --panel2:#101a3d;
+    --line:rgba(125,180,255,.18); --line2:rgba(125,180,255,.34);
+    --text:#eef4ff; --muted:#b9c7ea; --faint:#8fa3cc;
+    --shadow:0 24px 55px rgba(0,0,0,.55);
+    background:
+      radial-gradient(1100px 700px at 85% -10%, rgba(124,58,237,.38), transparent 60%),
+      radial-gradient(900px 650px at -10% 25%, rgba(6,182,212,.34), transparent 60%),
+      radial-gradient(800px 600px at 55% 115%, rgba(236,72,153,.26), transparent 60%),
+      linear-gradient(160deg, var(--bg2), var(--bg) 55%);
+    background-attachment:fixed;
+  }
+  body.dark .field{background:#0b1533;color:var(--text)}
+  body.dark .role-toggle{background:#0b1533}
+  body.dark .kicker{background:rgba(8,47,73,.85);color:#7dd3fc;border-color:rgba(34,211,238,.5)}
+  body.dark h1.title,body.dark .login-page h2.page-title{text-shadow:0 2px 0 rgba(37,99,235,.55),0 0 34px rgba(34,211,238,.35)}
+  body.dark .btn-ghost:hover{background:#16235a}
+  body.dark .slider-val{background:#0b1533}
+  body.dark .live-preview{background:rgba(14,165,233,.14)}
+  body.dark .dropzone{background:rgba(8,47,73,.45)}
+  body.dark .dropzone:hover,body.dark .dropzone.drag{background:rgba(8,74,110,.55)}
+  body.dark .id-preview{background:rgba(14,165,233,.14)}
+  body.dark .id-preview b{color:#7dd3fc}
+  body.dark .home-card .hc-go{color:#7dd3fc}
+  body.dark .factor .track{background:rgba(255,255,255,.12)}
+  body.dark .progress-track{background:rgba(255,255,255,.12)}
+  body.dark .stage-list li.done{color:#34d399}
+  body.dark .stage-list li.failed{color:#fb7185}
+  body.dark .orb{border-color:rgba(34,211,238,.9);
+    box-shadow:inset -14px -18px 34px rgba(34,211,238,.5), inset 8px 10px 22px rgba(255,255,255,.35),
+      0 0 36px rgba(34,211,238,.8), 0 0 90px rgba(236,72,153,.45)}
+  body.dark #enterFx{background:
+    radial-gradient(900px 620px at 80% 0%,rgba(124,58,237,.5),transparent 60%),
+    radial-gradient(900px 620px at 10% 90%,rgba(6,182,212,.5),transparent 60%),
+    linear-gradient(160deg,#0a1230,#060b1d)}
+  body.dark .grain{background:radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(2,6,23,.55) 100%)}
+  body.dark .badge.low{color:#34d399} body.dark .badge.medium{color:#fbbf24}
+  body.dark .badge.high{color:#fb7185} body.dark .badge.role{color:#7dd3fc}
+  body.dark .score-pill{color:#7dd3fc} body.dark .score-pill.low{color:#34d399}
+  body.dark .score-pill.medium{color:#fbbf24} body.dark .score-pill.high{color:#fb7185}
+
+  /* ---------- animated visuals (instead of words) ---------- */
+  .anim-bars{display:flex;align-items:flex-end;gap:.65rem;height:118px;margin-top:1.3rem;padding:0 .2rem}
+  .anim-bars span{flex:1;border-radius:12px 12px 5px 5px;transform-origin:bottom;
+    background:linear-gradient(180deg,#22d3ee,#818cf8 60%,#e879f9);
+    box-shadow:0 0 18px rgba(34,211,238,.65),0 0 38px rgba(167,139,250,.4);
+    animation:barDance 1.7s ease-in-out infinite}
+  .anim-bars span:nth-child(1){height:42%;animation-delay:0s}
+  .anim-bars span:nth-child(2){height:68%;animation-delay:.18s}
+  .anim-bars span:nth-child(3){height:52%;animation-delay:.36s}
+  .anim-bars span:nth-child(4){height:88%;animation-delay:.54s}
+  .anim-bars span:nth-child(5){height:62%;animation-delay:.72s}
+  .anim-bars span:nth-child(6){height:100%;animation-delay:.9s}
+  .anim-bars span:nth-child(7){height:76%;animation-delay:1.08s}
+  @keyframes barDance{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(1)}}
+  .flow-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1.15rem;font-weight:800;font-size:.92rem}
+  .flow-chips .chip{padding:.5rem .9rem;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);
+    box-shadow:0 0 16px rgba(34,211,238,.28)}
+  .flow-chips .arr{color:var(--cyan);font-weight:900;animation:arrPulse 1.4s ease-in-out infinite}
+  @keyframes arrPulse{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(4px);opacity:1}}
+  .login-visual{margin-top:1.6rem;max-width:430px}
 
   /* ---------- entrance + login transition animation ---------- */
   @keyframes enterUp{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
@@ -285,7 +428,7 @@
                linear-gradient(160deg,#ffffff,#eef6ff);
     opacity:0;pointer-events:none;transition:opacity .4s ease}
   #enterFx.show{opacity:1;pointer-events:auto}
-  #enterFx .fx-center{text-align:center;position:relative;z-index:2;padding:1rem}
+  #enterFx .fx-center{text-align:center;position:relative;z-index:2;padding:1rem;max-width:92vw}
   #enterFx.show .fx-center{animation:fxPop .8s cubic-bezier(.2,.9,.25,1.25) both}
   @keyframes fxPop{from{opacity:0;transform:scale(.7) translateY(30px)}to{opacity:1;transform:none}}
   .fx-logo{width:92px;height:92px;margin:0 auto 1.1rem;border-radius:50%;display:grid;place-items:center;
@@ -355,15 +498,17 @@
 <div class="orb o3" aria-hidden="true"></div>
 <div class="orb o4" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+  <span id="themeIcon" aria-hidden="true" style="display:inline-flex"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span><span id="themeLabel">Dark</span>
+</button>
 
 <main>
-  <!-- ============ OPENING / LOGIN ============ -->
-  <section id="authView" class="hero">
+  <!-- ============ PAGE 1: OPENING ============ -->
+  <section id="openingView" class="hero">
     <div>
       <span class="kicker"><span class="dot"></span> AI &amp; Data Science Project</span>
       <h1 class="title">Student<br />Performance<br /><span class="grad">Prediction System</span></h1>
-      <p class="lede">Predict a student&rsquo;s exam score <b>before the exam</b> — from study hours, attendance,
-        previous marks, sleep and assignments. Spot at-risk students early and help them in time.</p>
+      <p class="lede">Upload <b>your dataset</b> &rarr; predicted scores, grades &amp; at-risk alerts.</p>
       <div class="feature-row">
         <span class="feature"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>ML Score Prediction</span>
         <span class="feature"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>CSV Class Upload</span>
@@ -371,16 +516,40 @@
         <span class="feature"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>Smart Study Tips</span>
       </div>
       <div class="hero-stats">
-        <div class="hs"><b>500</b><span>students in training data</span></div>
-        <div class="hs"><b>0.75</b><span>model R&sup2; score</span></div>
-        <div class="hs"><b>&plusmn;4.2</b><span>avg. error (marks)</span></div>
+        <div class="hs"><b>1</b><span>upload CSV</span></div>
+        <div class="hs"><b>2</b><span>predictions</span></div>
+        <div class="hs"><b>3</b><span>at-risk alerts</span></div>
       </div>
+      <button class="btn btn-primary enter-btn" id="enterBtn" type="button">
+        Enter
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="glass flow-card" aria-label="Enter, login, upload, results">
+      <div class="anim-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="flow-chips" aria-hidden="true">
+        <span class="chip">Enter</span><span class="arr">&rarr;</span>
+        <span class="chip">Login</span><span class="arr">&rarr;</span>
+        <span class="chip">Upload</span><span class="arr">&rarr;</span>
+        <span class="chip">Results</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 2: LOGIN ============ -->
+  <section id="authView" class="login-page hidden">
+    <div>
+      <button class="btn btn-ghost btn-sm back-btn" id="backToOpeningBtn" type="button">&larr; Back</button>
+      <span class="kicker"><span class="dot"></span> Login Page</span>
+      <h2 class="page-title">Your name.<br />Your numbers.<br /><span class="grad" style="background:linear-gradient(95deg,#0e7490,#4f46e5 55%,#be185d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none">Your password.</span></h2>
+      <div class="anim-bars login-visual" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     </div>
 
     <div class="login-wrap" id="loginTilt">
       <div class="glass login-card" id="loginCard">
-        <h2>Welcome back</h2>
-        <p class="sub">Choose your role and log in with your user ID. Only the registered IDs below can enter.</p>
+        <h2 id="loginTitle">Create your login</h2>
+        <p class="sub">Name + 2 numbers + your password.</p>
         <div class="role-toggle" role="tablist" aria-label="Login role">
           <button type="button" id="roleStudent" class="active" aria-pressed="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg>
@@ -392,21 +561,31 @@
           </button>
         </div>
         <form id="loginForm" autocomplete="off">
-          <label class="flabel" for="loginId">User ID</label>
-          <input class="field mono" id="loginId" type="text" placeholder="e.g. STU001" autocapitalize="characters" spellcheck="false" />
-          <label class="flabel" for="loginPass">Password</label>
-          <input class="field" id="loginPass" type="password" placeholder="Enter your password" />
+          <div class="id-row">
+            <div>
+              <label class="flabel" for="loginName">Your name</label>
+              <input class="field" id="loginName" type="text" placeholder="e.g. Vishnu" autocomplete="name" spellcheck="false" />
+            </div>
+            <div>
+              <label class="flabel" for="loginDigits">2 numbers</label>
+              <input class="field mono" id="loginDigits" type="text" inputmode="numeric" maxlength="2"
+                     placeholder="02" autocomplete="off" spellcheck="false" aria-describedby="idPreview" />
+            </div>
+          </div>
+          <p class="id-preview" id="idPreview">Your user ID will be <b id="idPreviewValue">yourname + 2 numbers</b></p>
+          <label class="flabel" for="loginPass">Password (your choice)</label>
+          <input class="field" id="loginPass" type="password" placeholder="Set a password only you know" autocomplete="new-password" />
+          <div id="confirmWrap">
+            <label class="flabel" for="loginPass2">Type the password again</label>
+            <input class="field" id="loginPass2" type="password" placeholder="Same password again" autocomplete="new-password" />
+          </div>
           <button class="btn btn-primary login-btn" type="submit">
-            Enter Dashboard
+            <span id="loginBtnText">Create account &amp; enter</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </button>
           <p class="err" id="loginErr" role="alert"></p>
+          <p class="login-hint" id="loginHint">First time = account created. After that, same ID + same password only.</p>
         </form>
-        <div class="demo-box">
-          <h3>Easy login — demo accounts</h3>
-          <p>Tap any account to log in instantly. These are the only 5 registered user IDs.</p>
-          <div class="demo-list" id="demoList"></div>
-        </div>
       </div>
     </div>
   </section>
@@ -420,7 +599,7 @@
         </div>
         <div>
           <h2>Student Performance Prediction</h2>
-          <p id="datasetLabel">Demo class data &middot; 10 students</p>
+          <p id="datasetLabel">No dataset uploaded yet</p>
         </div>
       </div>
       <div class="user-chip">
@@ -433,15 +612,48 @@
 
     <nav class="tabs" id="tabs" aria-label="Dashboard sections"></nav>
 
-    <!-- Overview -->
+    <!-- PAGE 3: HOME -->
+    <div class="view" id="view-home">
+      <div class="section-head">
+        <div>
+          <h3 id="homeGreeting">Welcome</h3>
+          <p id="homeDatasetStatus">No dataset uploaded yet. Start by uploading your student CSV — the analysis runs only on your file.</p>
+        </div>
+      </div>
+      <div class="home-grid">
+        <button class="glass home-card" type="button" data-go="upload">
+          <span class="hc-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m0 0 4.5 4.5M12 5 7.5 9.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+          <h4>Upload Dataset</h4>
+          
+          <span class="hc-go">Go to upload page <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          <span class="hc-status" id="homeUploadStatus">No file uploaded yet</span>
+        </button>
+        <button class="glass home-card" type="button" data-go="overview">
+          <span class="hc-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+          <h4>Class Results</h4>
+          
+          <span class="hc-go">Go to results page <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          <span class="hc-status" id="homeOverviewStatus">Upload a dataset first</span>
+        </button>
+        <button class="glass home-card" type="button" data-go="predict">
+          <span class="hc-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="#db2777"/></svg></span>
+          <h4>Predict a Score</h4>
+          
+          <span class="hc-go">Go to predict page <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          <span class="hc-status">Works any time</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAGE 5: RESULTS / OVERVIEW -->
     <div class="view" id="view-overview">
       <div class="section-head">
         <div>
           <h3 id="overviewTitle">Class overview</h3>
-          <p>Every student&rsquo;s predicted score, grade and risk level — highest first. Tap a student to open them in the predictor.</p>
+          <p>Your uploaded students, highest first.</p>
         </div>
         <div class="spacer"></div>
-        <button class="btn btn-ghost btn-sm" id="downloadResultsBtn" type="button">
+        <button class="btn btn-ghost btn-sm" id="downloadResultsBtn" type="button" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
           Download results CSV
         </button>
@@ -450,7 +662,7 @@
       <div class="grid-2">
         <div class="glass card table-wrap">
           <h4>Student predictions</h4>
-          <p class="hint">Predicted by the regression model from study hours, attendance, previous score, sleep and assignments.</p>
+
           <div class="toolbar">
             <input class="field" id="searchBox" type="search" placeholder="Search student name…" aria-label="Search student name" />
             <select class="field" id="riskFilter" aria-label="Filter by risk level" style="flex:0 1 180px">
@@ -464,7 +676,7 @@
         </div>
         <div class="glass card">
           <h4>Score distribution</h4>
-          <p class="hint">How the class is spread across predicted score ranges.</p>
+          
           <div class="histo" id="histo"></div>
           <div class="tips">
             <h5>Needs attention first</h5>
@@ -474,23 +686,23 @@
       </div>
     </div>
 
-    <!-- Predict -->
+    <!-- PAGE 6: PREDICT -->
     <div class="view hidden" id="view-predict">
       <div class="section-head">
         <div>
           <h3 id="predictTitle">Predict a student&rsquo;s score</h3>
-          <p>Move the sliders — the prediction updates live, so you can try &ldquo;what if I study one more hour?&rdquo;</p>
+          <p>Move the sliders — score updates live.</p>
         </div>
       </div>
       <div class="grid-2">
         <div class="glass card">
           <h4>Student details</h4>
-          <p class="hint">Fill the details, then press Predict for the full report with grade, risk level and tips.</p>
+          
           <form id="predictForm">
             <div class="form-grid">
               <div class="full">
                 <label class="flabel" for="pName">Student name</label>
-                <input class="field" id="pName" type="text" placeholder="e.g. Priya Sharma" autocomplete="off" />
+                <input class="field" id="pName" type="text" placeholder="Student name" autocomplete="off" />
               </div>
               <div>
                 <label class="flabel" for="pStudy">Study hours / day</label>
@@ -518,7 +730,6 @@
             </div>
             <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.15rem">
               <button class="btn btn-primary" type="submit" style="flex:1;min-width:170px">Predict performance</button>
-              <button class="btn btn-ghost" type="button" id="addToClassBtn">Add to class list</button>
             </div>
             <p class="err" id="predictErr" role="alert"></p>
           </form>
@@ -551,34 +762,54 @@
       </div>
     </div>
 
-    <!-- Upload -->
+    <!-- PAGE 4: UPLOAD -->
     <div class="view hidden" id="view-upload">
       <div class="section-head">
         <div>
           <h3>Upload student data</h3>
-          <p>Upload a CSV file with your students&rsquo; details and the system predicts every student&rsquo;s score, grade and risk level instantly.</p>
+          <p>Your file only. Progress shows below.</p>
         </div>
         <div class="spacer"></div>
         <button class="btn btn-ghost btn-sm" id="downloadSampleBtn" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
-          Download sample CSV
+          Download blank CSV template
         </button>
       </div>
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a CSV file of student details">
         <div class="dz-icon" aria-hidden="true">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m0 0 4.5 4.5M12 5 7.5 9.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
         </div>
-        <h4>Drop your students CSV here</h4>
-        <p>or tap to choose a file from your device. The file needs these columns:</p>
+        <h4 id="dropzoneTitle">Drop your students CSV here</h4>
+        <p>or tap to choose a file. Columns needed:</p>
         <code class="cols">name, study_hours, attendance, previous_score, sleep_hours, assignments</code>
         <p class="okmsg" id="uploadMsg"></p>
         <p class="err" id="uploadErr" role="alert"></p>
       </div>
       <input type="file" id="fileInput" accept=".csv,text/csv" class="hidden" />
+      <div class="glass upload-status hidden" id="uploadStatus" aria-live="polite">
+        <h4><span id="uploadStatusIcon" aria-hidden="true"></span><span id="uploadStatusTitle">Uploading…</span></h4>
+        <p class="file-meta" id="uploadFileMeta"></p>
+        <div class="progress-track" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="uploadProgressTrack">
+          <div class="progress-fill" id="uploadProgressFill"></div>
+        </div>
+        <div class="progress-row"><span id="uploadStageText">Starting…</span><span id="uploadPercent">0%</span></div>
+        <ul class="stage-list" id="uploadStages">
+          <li data-stage="read"><span class="st-ic">1</span>Reading your file</li>
+          <li data-stage="check"><span class="st-ic">2</span>Checking the columns</li>
+          <li data-stage="predict"><span class="st-ic">3</span>Predicting every student&rsquo;s score</li>
+          <li data-stage="done"><span class="st-ic">4</span>Done — results ready</li>
+        </ul>
+        <ul class="preview-list hidden" id="uploadPreview"></ul>
+        <div class="upload-actions hidden" id="uploadActions">
+          <button class="btn btn-primary btn-sm" type="button" id="viewResultsBtn">View results</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="replaceDatasetBtn">Upload a different file</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="clearDatasetBtn">Remove this dataset</button>
+        </div>
+      </div>
       <div class="steps">
-        <div class="glass step"><div class="n">1</div><h5>Download the sample</h5><p>Tap &ldquo;Download sample CSV&rdquo; to get the ready-made students file with the correct columns.</p></div>
-        <div class="glass step"><div class="n">2</div><h5>Add your students</h5><p>Open it in Excel or Google Sheets, replace the rows with your real students&rsquo; details, and save as CSV.</p></div>
-        <div class="glass step"><div class="n">3</div><h5>Upload &amp; predict</h5><p>Drop the file above. Scores, grades, risk levels and the class chart update immediately — then download the results.</p></div>
+        <div class="glass step"><div class="n">1</div><h5>Download template</h5><p>Headings only, no students.</p></div>
+        <div class="glass step"><div class="n">2</div><h5>Add your students</h5><p>Excel / Sheets &rarr; save CSV.</p></div>
+        <div class="glass step"><div class="n">3</div><h5>Upload</h5><p>Watch progress &rarr; View results.</p></div>
       </div>
     </div>
   </section>
@@ -586,7 +817,7 @@
 
 <footer class="foot">
   <span>Student Performance Prediction System &middot; AI &amp; Data Science</span>
-  <span>Regression model &middot; R&sup2; 0.75 &middot; trained on 500 students</span>
+  <span>Your dataset, your results</span>
 </footer>
 <div id="enterFx" aria-hidden="true">
   <div class="fx-ring"></div><div class="fx-ring r2"></div><div class="fx-ring r3"></div>
@@ -606,36 +837,61 @@
   var $ = function(id){ return document.getElementById(id); };
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ================= accounts ================= */
-  var ACCOUNTS = [
-    { id:"STU001", pass:"stu123", role:"student", name:"Vishnu Prasaadh", meta:"CSE · 3rd Year",
-      profile:{ study:4, attendance:82, prev:68, sleep:7, assign:78 } },
-    { id:"STU002", pass:"stu123", role:"student", name:"Priya Sharma", meta:"CSE · 3rd Year",
-      profile:{ study:6, attendance:94, prev:88, sleep:7.5, assign:96 } },
-    { id:"STU003", pass:"stu123", role:"student", name:"Karthik Raj", meta:"CSE · 3rd Year",
-      profile:{ study:2.5, attendance:71, prev:55, sleep:6, assign:60 } },
-    { id:"TCH001", pass:"tch123", role:"teacher", name:"Prof. Meena R.", meta:"AI & Data Science Dept.",
-      profile:null },
-    { id:"TCH002", pass:"tch123", role:"teacher", name:"Prof. Arjun D.", meta:"CSE Dept.",
-      profile:null }
-  ];
-
-  /* ================= demo class ================= */
-  var DEMO_CLASS = [
-    { name:"Vishnu Prasaadh", study:4,   attendance:82, prev:68, sleep:7,   assign:78 },
-    { name:"Priya Sharma",    study:6,   attendance:94, prev:88, sleep:7.5, assign:96 },
-    { name:"Karthik Raj",     study:2.5, attendance:71, prev:55, sleep:6,   assign:60 },
-    { name:"Ananya Iyer",     study:7,   attendance:97, prev:92, sleep:8,   assign:98 },
-    { name:"Rahul Verma",     study:3,   attendance:76, prev:61, sleep:6.5, assign:70 },
-    { name:"Sneha Patel",     study:5,   attendance:89, prev:79, sleep:7,   assign:88 },
-    { name:"Mohammed Faiz",   study:1.5, attendance:63, prev:47, sleep:5.5, assign:45 },
-    { name:"Divya Nair",      study:5.5, attendance:91, prev:84, sleep:7.5, assign:92 },
-    { name:"Arun Kumar",      study:3.5, attendance:80, prev:66, sleep:6,   assign:72 },
-    { name:"Kavitha M.",      study:4.5, attendance:86, prev:73, sleep:7,   assign:81 }
-  ];
+  /* ================= accounts =================
+     No ready-made accounts. A login is created the first time a
+     name + 2 numbers + password is entered; after that, that exact
+     password is required for that ID — even after a page reload.
+     Accounts are kept in this browser (localStorage) with the
+     password stored only as a salted SHA-256 hash, never plain text. */
+  var ACCOUNTS_KEY = "spps_accounts_v1";
+  function loadAccounts(){
+    try {
+      var raw = window.localStorage.getItem(ACCOUNTS_KEY);
+      var data = raw ? JSON.parse(raw) : {};
+      return (data && typeof data === "object" && !Array.isArray(data)) ? data : {};
+    } catch(e){ return {}; }
+  }
+  var ACCOUNTS = loadAccounts();
+  function saveAccounts(){
+    try { window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(ACCOUNTS)); } catch(e){}
+  }
+  function randomSalt(){
+    var out = "";
+    try {
+      var buf = new Uint8Array(16);
+      window.crypto.getRandomValues(buf);
+      buf.forEach(function(b){ out += ("0" + b.toString(16)).slice(-2); });
+    } catch(e){
+      for(var i=0;i<32;i++) out += Math.floor(Math.random()*16).toString(16);
+    }
+    return out;
+  }
+  function hashPassword(salt, pass){
+    var text = salt + ":" + pass;
+    if(window.crypto && window.crypto.subtle && window.TextEncoder){
+      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+        var hex = "";
+        new Uint8Array(buf).forEach(function(b){ hex += ("0" + b.toString(16)).slice(-2); });
+        return "sha256:" + hex;
+      }).catch(function(){ return fallbackHash(text); });
+    }
+    return Promise.resolve(fallbackHash(text));
+  }
+  function fallbackHash(text){
+    /* Only used where WebCrypto is unavailable: iterated FNV-1a mix,
+       still never stores the password itself. */
+    var h1 = 0x811c9dc5, h2 = 0x01000193;
+    for(var round=0; round<4096; round++){
+      for(var i=0;i<text.length;i++){
+        h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+        h2 = Math.imul(h2 ^ (text.charCodeAt(i) + round), 0x85ebca6b) >>> 0;
+      }
+    }
+    return "fnv:" + h1.toString(16) + "-" + h2.toString(16);
+  }
 
   /* ================= prediction model =================
-     Linear-regression style model (same approach as the Python project):
+     Linear-regression style model:
      score = -5 + 3.8·study + 0.22·attendance + 0.38·previous
              + 1.1·sleep + 0.12·assignments, clamped to 0–100.       */
   function predict(s){
@@ -681,8 +937,8 @@
   /* ================= state ================= */
   var currentUser = null;
   var selectedRole = "student";
-  var dataset = DEMO_CLASS.map(enrich);
-  var datasetName = "Demo class data";
+  var dataset = [];
+  var datasetName = "";
 
   /* ================= toast ================= */
   var toastTimer = null;
@@ -717,6 +973,7 @@
     }
     window.addEventListener("pointermove", function(e){ pointer.x = e.clientX; pointer.y = e.clientY; });
     function draw(){
+      var dark = document.body.classList.contains("dark");
       ctx.clearRect(0,0,W,H);
       for(var i=0;i<parts.length;i++){
         var p = parts[i];
@@ -734,13 +991,17 @@
           if(p.x < -40) p.x = W + 40; if(p.x > W + 40) p.x = -40;
         }
         var g = ctx.createRadialGradient(p.x - p.r*0.35, p.y - p.r*0.35, p.r*0.1, p.x, p.y, p.r);
-        g.addColorStop(0, "hsla(" + p.hue + ",90%,76%," + (0.40*p.depth) + ")");
-        g.addColorStop(0.55, "hsla(" + p.hue + ",90%,66%," + (0.18*p.depth) + ")");
-        g.addColorStop(1, "hsla(" + p.hue + ",90%,65%,0)");
+        g.addColorStop(0, "hsla(" + p.hue + ",100%," + (dark ? 82 : 76) + "%," + ((dark?0.55:0.45)*p.depth) + ")");
+        g.addColorStop(0.55, "hsla(" + p.hue + ",100%,66%," + ((dark?0.30:0.20)*p.depth) + ")");
+        g.addColorStop(1, "hsla(" + p.hue + ",100%,60%,0)");
+        ctx.save();
+        ctx.shadowBlur = (dark ? 26 : 18) * p.depth;
+        ctx.shadowColor = "hsla(" + p.hue + ",100%,62%," + (dark ? 0.95 : 0.75) + ")";
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
         ctx.fillStyle = g; ctx.fill();
-        ctx.strokeStyle = "hsla(" + p.hue + ",90%,52%," + (0.50*p.depth) + ")";
-        ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = "hsla(" + p.hue + ",100%," + (dark ? 72 : 55) + "%," + ((dark?0.95:0.75)*p.depth) + ")";
+        ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.restore();
         ctx.beginPath();
         ctx.arc(p.x - p.r*0.38, p.y - p.r*0.42, Math.max(1, p.r*0.16), 0, Math.PI*2);
         ctx.fillStyle = "rgba(255,255,255," + (0.85*p.depth) + ")"; ctx.fill();
@@ -768,73 +1029,134 @@
   })();
 
   /* ================= login ================= */
+  function makeId(name, digits){
+    return name.toLowerCase().replace(/[^a-z]/g, "") + digits;
+  }
+  function loginInputs(){
+    return {
+      name: $("loginName").value.trim().replace(/\s+/g, " "),
+      digits: $("loginDigits").value.trim(),
+      pass: $("loginPass").value,
+      pass2: $("loginPass2").value
+    };
+  }
+  function existingAccount(){
+    var v = loginInputs();
+    if(!v.name || !/^\d{2}$/.test(v.digits)) return null;
+    return ACCOUNTS[makeId(v.name, v.digits)] || null;
+  }
+  function updateLoginMode(){
+    var v = loginInputs();
+    var id = (v.name || v.digits) ? makeId(v.name || "yourname", v.digits || "••") : "";
+    $("idPreviewValue").textContent = id || "yourname + 2 numbers";
+    var acct = existingAccount();
+    $("confirmWrap").classList.toggle("hidden", !!acct);
+    if(acct){
+      $("loginTitle").textContent = "Welcome back, " + acct.name;
+      $("loginBtnText").textContent = "Log in";
+      $("loginHint").innerHTML = "<b>" + esc(acct.id) + "</b> already exists (" + acct.role +
+        "). Same password as first time.";
+    } else {
+      $("loginTitle").textContent = "Create your login";
+      $("loginBtnText").textContent = "Create account & enter";
+      $("loginHint").innerHTML = "First time = account created. After that, same ID + same password only.";
+    }
+  }
   function setRole(role){
     selectedRole = role;
     $("roleStudent").classList.toggle("active", role === "student");
     $("roleTeacher").classList.toggle("active", role === "teacher");
     $("roleStudent").setAttribute("aria-pressed", role === "student");
     $("roleTeacher").setAttribute("aria-pressed", role === "teacher");
-    $("loginId").placeholder = role === "student" ? "e.g. STU001" : "e.g. TCH001";
     $("loginErr").textContent = "";
-    renderDemoList();
+    updateLoginMode();
   }
   $("roleStudent").addEventListener("click", function(){ setRole("student"); });
   $("roleTeacher").addEventListener("click", function(){ setRole("teacher"); });
-
-  function renderDemoList(){
-    var host = $("demoList"); host.innerHTML = "";
-    ACCOUNTS.filter(function(a){ return a.role === selectedRole; }).forEach(function(a){
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "demo-acct";
-      b.innerHTML =
-        '<span class="avatar' + (a.role === "teacher" ? " teacher" : "") + '">' + esc(initials(a.name).toUpperCase()) + '</span>' +
-        '<span class="who"><b>' + esc(a.name) + '</b><span class="mono">' + a.id + ' &middot; ' + a.pass + '</span></span>' +
-        '<span class="go">Tap to login &rarr;</span>';
-      b.addEventListener("click", function(){
-        $("loginId").value = a.id; $("loginPass").value = a.pass;
-        doLogin(a.id, a.pass);
-      });
-      host.appendChild(b);
-    });
-  }
-
-  function doLogin(id, pass){
-    id = (id || "").trim().toUpperCase(); pass = pass || "";
-    var acct = null;
-    for(var i=0;i<ACCOUNTS.length;i++){ if(ACCOUNTS[i].id === id) acct = ACCOUNTS[i]; }
+  $("loginName").addEventListener("input", updateLoginMode);
+  $("loginDigits").addEventListener("input", function(){
+    this.value = this.value.replace(/\D/g, "").slice(0, 2);
+    updateLoginMode();
+  });
+  function doLogin(){
+    var v = loginInputs();
     var err = $("loginErr");
     function fail(msg){
       err.textContent = msg;
       var card = $("loginCard");
       card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
     }
-    if(!id || !pass){ fail("Enter your user ID and password — or tap a demo account below."); return; }
-    if(!acct){ fail("This user ID is not registered. Only the 5 demo IDs can log in."); return; }
-    if(acct.role !== selectedRole){
-      fail("That is a " + acct.role + " ID. Switch to " + (acct.role === "student" ? "Student" : "Teacher") + " Login above.");
+    if(v.name.replace(/[^A-Za-z]/g, "").length < 2){ fail("Type your name — e.g. Vishnu."); $("loginName").focus(); return; }
+    if(!/^\d{2}$/.test(v.digits)){ fail("Add exactly two numbers — e.g. 02."); $("loginDigits").focus(); return; }
+    if(v.pass.length < 4){ fail("Password: at least 4 characters, your choice."); $("loginPass").focus(); return; }
+    var id = makeId(v.name, v.digits);
+    var acct = ACCOUNTS[id];
+    if(acct){
+      if(acct.role !== selectedRole){
+        fail(id + " is a " + acct.role + " login. Switch role above.");
+        return;
+      }
+      hashPassword(acct.salt || "", v.pass).then(function(hash){
+        if(acct.hash !== hash){
+          fail("Wrong password for " + id + ". Use the first-time password, or new two numbers for a new login.");
+          return;
+        }
+        err.textContent = "";
+        playEnter(acct, false);
+      });
       return;
     }
-    if(acct.pass !== pass){ fail("Wrong password for " + id + ". Check the demo accounts below."); return; }
-    err.textContent = "";
-    playEnter(acct);
+    if(v.pass !== v.pass2){ fail("Passwords do not match."); $("loginPass2").focus(); return; }
+    var salt = randomSalt();
+    hashPassword(salt, v.pass).then(function(hash){
+      acct = { id:id, salt:salt, hash:hash, role:selectedRole, name:v.name };
+      ACCOUNTS[id] = acct;
+      saveAccounts();
+      err.textContent = "";
+      updateLoginMode();
+      playEnter(acct, true);
+    });
   }
   $("loginForm").addEventListener("submit", function(e){
     e.preventDefault();
-    doLogin($("loginId").value, $("loginPass").value);
+    doLogin();
+  });
+
+  /* ================= page transitions ================= */
+  function goToPage(fromId, toId){
+    var from = $(fromId), to = $(toId);
+    function swap(){
+      from.classList.add("hidden"); from.classList.remove("page-leave");
+      to.classList.remove("hidden");
+      to.classList.remove("page-enter"); void to.offsetWidth; to.classList.add("page-enter");
+      window.scrollTo({ top:0, behavior:"auto" });
+    }
+    if(reduced || from.classList.contains("hidden")){ swap(); return; }
+    from.classList.add("page-leave");
+    setTimeout(swap, 270);
+  }
+  $("enterBtn").addEventListener("click", function(){
+    goToPage("openingView", "authView");
+    setTimeout(function(){ $("loginName").focus(); }, reduced ? 0 : 620);
+  });
+  $("backToOpeningBtn").addEventListener("click", function(){
+    goToPage("authView", "openingView");
   });
 
   /* ================= app entry / tabs ================= */
   var TAB_DEFS = {
-    overview: "Class Overview",
-    predict: "Predict Score",
-    upload: "Upload CSV"
+    home: "Home",
+    upload: "Upload Dataset",
+    overview: "Class Results",
+    predict: "Predict Score"
   };
   /* cinematic bubble-burst transition into the dashboard */
-  function playEnter(acct){
+  function playEnter(acct, isNew){
     if(reduced){ enterApp(acct); return; }
     var fx = $("enterFx");
     $("fxWelcome").textContent = "Welcome, " + acct.name;
-    $("fxSub").textContent = "Opening your " + acct.role + " dashboard…";
+    $("fxSub").textContent = (isNew ? "Account created (" + acct.id + "). " : "") +
+      "Opening your home page…";
     fx.querySelectorAll(".fx-bubble").forEach(function(el){ el.remove(); });
     for(var i=0;i<30;i++){
       var b = document.createElement("span");
@@ -854,7 +1176,7 @@
     $("authView").classList.add("hidden");
     $("appView").classList.remove("hidden");
     $("userName").textContent = acct.name;
-    $("userMeta").textContent = acct.id + " · " + acct.meta;
+    $("userMeta").textContent = acct.id + " · " + (acct.role === "teacher" ? "Teacher" : "Student");
     $("userRole").textContent = acct.role === "teacher" ? "Teacher" : "Student";
     var av = $("userAvatar");
     av.textContent = initials(acct.name).toUpperCase();
@@ -862,7 +1184,7 @@
     $("overviewTitle").textContent = acct.role === "teacher" ? "Class overview" : "Class overview";
     $("predictTitle").textContent = acct.role === "student" ? "My score prediction" : "Predict a student's score";
 
-    var tabs = acct.role === "teacher" ? ["overview","predict","upload"] : ["predict","overview","upload"];
+    var tabs = ["home","upload","overview","predict"];
     var nav = $("tabs"); nav.innerHTML = "";
     tabs.forEach(function(key){
       var b = document.createElement("button");
@@ -871,46 +1193,73 @@
       nav.appendChild(b);
     });
 
-    if(acct.profile){
-      fillPredictForm(acct.name, acct.profile);
-    }
+    fillPredictForm(acct.role === "student" ? acct.name : "", {});
     renderAll();
-    showView(tabs[0]);
+    showView("home");
     window.scrollTo({ top:0, behavior: reduced ? "auto" : "smooth" });
-    toast("Welcome, " + acct.name + " — logged in as " + acct.role + ".");
+    toast("Welcome, " + acct.name + " (" + acct.id + ")");
+  }
+  function updateHome(){
+    if(currentUser) $("homeGreeting").textContent = "Welcome, " + currentUser.name;
+    if(dataset.length){
+      $("homeDatasetStatus").textContent = datasetName + " — " + dataset.length +
+        " student" + (dataset.length === 1 ? "" : "s") + " analysed.";
+      $("homeUploadStatus").textContent = datasetName + " · " + dataset.length + " students";
+      $("homeOverviewStatus").textContent = dataset.length + " students ready";
+    } else {
+      $("homeDatasetStatus").textContent = "No dataset yet — upload your CSV to start.";
+      $("homeUploadStatus").textContent = "No file yet";
+      $("homeOverviewStatus").textContent = "Upload first";
+    }
   }
   function showView(key){
-    ["overview","predict","upload"].forEach(function(k){
+    ["home","overview","predict","upload"].forEach(function(k){
       $("view-" + k).classList.toggle("hidden", k !== key);
     });
     var btns = $("tabs").querySelectorAll("button");
     btns.forEach(function(b){ b.classList.toggle("active", b.dataset.view === key); });
+    var view = $("view-" + key);
+    view.classList.remove("page-enter"); void view.offsetWidth; view.classList.add("page-enter");
+    if(key === "home") updateHome();
     if(key === "predict") updateLive();
+    window.scrollTo({ top:0, behavior:"auto" });
   }
+  document.querySelectorAll("[data-go]").forEach(function(el){
+    el.addEventListener("click", function(){ showView(el.dataset.go); });
+  });
   $("logoutBtn").addEventListener("click", function(){
     currentUser = null;
     $("appView").classList.add("hidden");
-    $("authView").classList.remove("hidden");
-    $("loginPass").value = "";
+    $("loginPass").value = ""; $("loginPass2").value = "";
+    updateLoginMode();
+    goToPage("appView", "authView");
     window.scrollTo({ top:0, behavior: reduced ? "auto" : "smooth" });
-    toast("Logged out. See you soon!");
+    toast("Logged out — same ID + password to return.");
   });
 
   /* ================= overview rendering ================= */
   function renderAll(){
-    $("datasetLabel").textContent = datasetName + " · " + dataset.length + " student" + (dataset.length === 1 ? "" : "s");
-    renderStats(); renderTable(); renderHisto(); renderAttention();
+    $("datasetLabel").textContent = dataset.length
+      ? datasetName + " · " + dataset.length + " student" + (dataset.length === 1 ? "" : "s")
+      : "No dataset uploaded yet";
+    $("downloadResultsBtn").disabled = dataset.length === 0;
+    renderStats(); renderTable(); renderHisto(); renderAttention(); updateHome();
   }
   function renderStats(){
     var n = dataset.length;
     var avg = n ? Math.round(dataset.reduce(function(a,s){ return a + s.score; },0) / n) : 0;
     var excellent = dataset.filter(function(s){ return s.score >= 80; }).length;
     var atRisk = dataset.filter(function(s){ return s.risk === "high"; }).length;
-    var cards = [
+    var cards = n ? [
       { cls:"c1", lbl:"Students analysed", val:n, note:datasetName },
       { cls:"c2", lbl:"Average predicted score", val:avg, note:"out of 100 · grade " + gradeOf(avg) },
-      { cls:"c3", lbl:"Excellent (80+)", val:excellent, note:n ? Math.round(excellent/n*100) + "% of the class" : "—" },
+      { cls:"c3", lbl:"Excellent (80+)", val:excellent, note:Math.round(excellent/n*100) + "% of the class" },
       { cls:"c4", lbl:"At risk (below 50)", val:atRisk, note:atRisk ? "need support now" : "nobody at high risk" }
+    ] : [
+      { cls:"c1", lbl:"Students analysed", val:"—", note:"no file yet" },
+      { cls:"c2", lbl:"Average predicted score", val:"—", note:"upload to see" },
+      { cls:"c3", lbl:"Excellent (80+)", val:"—", note:"upload to see" },
+      { cls:"c4", lbl:"At risk (below 50)", val:"—", note:"upload to see" }
     ];
     $("statGrid").innerHTML = cards.map(function(c){
       return '<div class="glass stat ' + c.cls + '"><div class="lbl">' + c.lbl + '</div>' +
@@ -921,6 +1270,12 @@
     return dataset.slice().sort(function(a,b){ return b.score - a.score; });
   }
   function renderTable(){
+    if(dataset.length === 0){
+      $("tableHost").innerHTML = '<div class="empty">No students yet — your uploaded file will appear here.' +
+        '<br /><button class="btn btn-primary btn-sm" type="button" id="emptyUploadBtn">Upload your CSV</button></div>';
+      $("emptyUploadBtn").addEventListener("click", function(){ showView("upload"); });
+      return;
+    }
     var q = ($("searchBox").value || "").trim().toLowerCase();
     var risk = $("riskFilter").value;
     var rows = sortedDataset().filter(function(s){
@@ -928,7 +1283,7 @@
     });
     var host = $("tableHost");
     if(rows.length === 0){
-      host.innerHTML = '<div class="empty">No students match. Try a different search, or upload a CSV in the Upload tab.</div>';
+      host.innerHTML = '<div class="empty">No students match your search.</div>';
       return;
     }
     var html = '<table><thead><tr><th>Student</th><th>Study</th><th>Attend.</th><th>Previous</th>' +
@@ -961,6 +1316,10 @@
   $("riskFilter").addEventListener("change", renderTable);
 
   function renderHisto(){
+    if(dataset.length === 0){
+      $("histo").innerHTML = '<div class="histo-empty">Chart appears after you upload your dataset.</div>';
+      return;
+    }
     var buckets = [
       { label:"<50", min:0, max:49, cls:"hot" },
       { label:"50–59", min:50, max:59, cls:"" },
@@ -981,6 +1340,10 @@
     }).join("");
   }
   function renderAttention(){
+    if(dataset.length === 0){
+      $("attentionList").innerHTML = "<li>Upload your dataset to see who needs support.</li>";
+      return;
+    }
     var worst = sortedDataset().slice(-3).reverse();
     var check = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4m0 3v.01"/></svg>';
     $("attentionList").innerHTML = worst.map(function(s){
@@ -1074,20 +1437,6 @@
     e.preventDefault();
     runPrediction();
   });
-  $("addToClassBtn").addEventListener("click", function(){
-    var s = readForm();
-    if(!s.name){
-      $("predictErr").textContent = "Type the student's name first, then tap Add to class list.";
-      $("pName").focus(); return;
-    }
-    $("predictErr").textContent = "";
-    var found = -1;
-    dataset.forEach(function(x,i){ if(x.name.toLowerCase() === s.name.toLowerCase()) found = i; });
-    if(found >= 0) dataset[found] = enrich(s); else dataset.push(enrich(s));
-    if(datasetName === "Demo class data") datasetName = "Class list (edited)";
-    renderAll(); runPrediction();
-    toast(s.name + (found >= 0 ? " updated in" : " added to") + " the class list — predicted " + predict(s) + ".");
-  });
 
   /* ================= CSV upload / download ================= */
   function parseCSV(text){
@@ -1154,30 +1503,118 @@
     if(students.length === 0) return { error:"No valid student rows found. Check the numbers in your file and try again." };
     return { students:students, skipped:skipped };
   }
+  var uploadToken = 0;
+  function formatBytes(bytes){
+    if(bytes < 1024) return bytes + " B";
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KB";
+    return (bytes/(1024*1024)).toFixed(2) + " MB";
+  }
+  var STAGE_ORDER = ["read","check","predict","done"];
+  function setUploadProgress(pct, stageText, activeStage, failed){
+    pct = Math.max(0, Math.min(100, Math.round(pct)));
+    var fill = $("uploadProgressFill");
+    fill.style.width = pct + "%";
+    fill.classList.toggle("done", pct === 100 && !failed);
+    fill.style.background = failed ? "linear-gradient(90deg,#fb7185,#e11d48)" : "";
+    $("uploadProgressTrack").setAttribute("aria-valuenow", pct);
+    $("uploadPercent").textContent = pct + "%";
+    $("uploadStageText").textContent = stageText;
+    var activeIdx = STAGE_ORDER.indexOf(activeStage);
+    $("uploadStages").querySelectorAll("li").forEach(function(li){
+      var idx = STAGE_ORDER.indexOf(li.dataset.stage);
+      li.classList.remove("active","done","failed");
+      var ic = li.querySelector(".st-ic");
+      if(failed && idx === activeIdx){ li.classList.add("failed"); ic.textContent = "!"; }
+      else if(idx < activeIdx || (activeStage === "done" && pct === 100)){ li.classList.add("done"); ic.textContent = "\u2713"; }
+      else if(idx === activeIdx){ li.classList.add("active"); ic.textContent = String(idx + 1); }
+      else ic.textContent = String(idx + 1);
+    });
+  }
+  function showUploadPanel(title, icon, meta){
+    $("uploadStatus").classList.remove("hidden");
+    $("uploadStatusTitle").textContent = title;
+    $("uploadStatusIcon").textContent = icon;
+    $("uploadFileMeta").textContent = meta;
+    $("uploadPreview").classList.add("hidden");
+    $("uploadActions").classList.add("hidden");
+    $("uploadStatus").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"nearest" });
+  }
+  function uploadFailed(file, message, stage){
+    showUploadPanel("Upload failed", "\u2715", file ? file.name + " · " + formatBytes(file.size) : "");
+    setUploadProgress(100, message, stage || "check", true);
+    $("uploadErr").textContent = message;
+    $("uploadActions").classList.remove("hidden");
+    $("viewResultsBtn").classList.add("hidden");
+    $("clearDatasetBtn").classList.add("hidden");
+    toast("Upload failed — check the file and try again.");
+  }
   function handleFile(file){
     $("uploadErr").textContent = ""; $("uploadMsg").textContent = "";
     if(!file) return;
+    var token = ++uploadToken;
     if(!/\.csv$/i.test(file.name) && file.type && file.type.indexOf("csv") === -1 && file.type.indexOf("text") === -1){
-      $("uploadErr").textContent = "Please upload a .csv file. Download the sample CSV above to see the format.";
+      uploadFailed(file, "Please upload a .csv file.", "read");
       return;
     }
+    showUploadPanel("Uploading your file…", "\u2B06", file.name + " · " + formatBytes(file.size));
+    setUploadProgress(4, "Reading your file…", "read");
     var reader = new FileReader();
-    reader.onload = function(){
-      var result = studentsFromCSV(String(reader.result || ""));
-      if(result.error){ $("uploadErr").textContent = result.error; return; }
-      dataset = result.students;
-      datasetName = "Uploaded: " + file.name;
-      renderAll();
-      var msg = dataset.length + " students loaded from " + file.name +
-        (result.skipped ? " (" + result.skipped + " incomplete row" + (result.skipped===1?"":"s") + " skipped)" : "") +
-        ". Predictions are ready in Class Overview.";
-      $("uploadMsg").textContent = msg;
-      toast("Upload complete — " + dataset.length + " students predicted.");
-      setTimeout(function(){ showView("overview"); }, 900);
+    reader.onprogress = function(e){
+      if(token !== uploadToken || !e.lengthComputable) return;
+      setUploadProgress(4 + (e.loaded / e.total) * 51, "Reading your file…", "read");
     };
-    reader.onerror = function(){ $("uploadErr").textContent = "Could not read that file. Please try again."; };
+    reader.onload = function(){
+      if(token !== uploadToken) return;
+      setUploadProgress(62, "File read. Checking the columns…", "check");
+      var result = studentsFromCSV(String(reader.result || ""));
+      setTimeout(function(){
+        if(token !== uploadToken) return;
+        if(result.error){ uploadFailed(file, result.error, "check"); return; }
+        setUploadProgress(84, "Columns ok. Predicting scores…", "predict");
+        setTimeout(function(){
+          if(token !== uploadToken) return;
+          dataset = result.students;
+          datasetName = file.name;
+          renderAll();
+          var avg = Math.round(dataset.reduce(function(a,x){ return a + x.score; },0) / dataset.length);
+          var atRisk = dataset.filter(function(x){ return x.risk === "high"; }).length;
+          showUploadPanel("Upload complete", "\u2713",
+            file.name + " · " + formatBytes(file.size) + " · " + dataset.length +
+            " students" + (result.skipped ? " · " + result.skipped + " incomplete row" + (result.skipped===1?"":"s") + " skipped" : ""));
+          setUploadProgress(100, "Done — " + dataset.length + " students predicted · average " + avg +
+            " · " + atRisk + " at risk.", "done");
+          var preview = sortedDataset().slice(0,5).map(function(x){
+            return "<li><b>" + esc(x.name) + "</b><span>predicted <b>" + x.score + "</b> · grade " +
+              x.grade + " · " + riskLabel(x.risk).toLowerCase() + "</span></li>";
+          }).join("");
+          if(dataset.length > 5) preview += "<li><span>+ " + (dataset.length - 5) + " more in Class Results</span></li>";
+          $("uploadPreview").innerHTML = preview;
+          $("uploadPreview").classList.remove("hidden");
+          $("uploadActions").classList.remove("hidden");
+          $("viewResultsBtn").classList.remove("hidden");
+          $("clearDatasetBtn").classList.remove("hidden");
+          $("dropzoneTitle").textContent = "Upload a different CSV";
+          $("uploadMsg").textContent = "\u2713 " + file.name + " uploaded — " + dataset.length + " students analysed.";
+          toast("Upload complete — " + dataset.length + " students predicted.");
+        }, reduced ? 0 : 550);
+      }, reduced ? 0 : 450);
+    };
+    reader.onerror = function(){
+      if(token === uploadToken) uploadFailed(file, "Could not read that file. Please try again.", "read");
+    };
     reader.readAsText(file);
   }
+  $("viewResultsBtn").addEventListener("click", function(){ showView("overview"); });
+  $("replaceDatasetBtn").addEventListener("click", function(){ $("fileInput").click(); });
+  $("clearDatasetBtn").addEventListener("click", function(){
+    uploadToken++;
+    dataset = []; datasetName = "";
+    renderAll();
+    $("uploadStatus").classList.add("hidden");
+    $("uploadMsg").textContent = ""; $("uploadErr").textContent = "";
+    $("dropzoneTitle").textContent = "Drop your students CSV here";
+    toast("Dataset removed. Upload a new file any time.");
+  });
   var dz = $("dropzone"), fileInput = $("fileInput");
   dz.addEventListener("click", function(){ fileInput.click(); });
   dz.addEventListener("keydown", function(e){
@@ -1211,25 +1648,32 @@
     return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   }
   $("downloadSampleBtn").addEventListener("click", function(){
-    var lines = ["name,study_hours,attendance,previous_score,sleep_hours,assignments"];
-    DEMO_CLASS.forEach(function(s){
-      lines.push([s.name, s.study, s.attendance, s.prev, s.sleep, s.assign].map(csvCell).join(","));
-    });
-    downloadCSV("students_sample.csv", lines.join("\n"));
-    toast("Sample CSV downloaded — edit it with your students, then upload it back.");
+    downloadCSV("students_template.csv",
+      "name,study_hours,attendance,previous_score,sleep_hours,assignments\n");
+    $("uploadMsg").textContent = "\u2B07 Blank template downloading — fill in your students, then upload it here.";
+    toast("Template downloading — check your downloads.");
   });
   $("downloadResultsBtn").addEventListener("click", function(){
+    if(dataset.length === 0){ toast("Upload your dataset first."); return; }
     var lines = ["name,study_hours,attendance,previous_score,sleep_hours,assignments,predicted_score,grade,risk_level"];
     sortedDataset().forEach(function(s){
       lines.push([s.name, s.study, s.attendance, s.prev, s.sleep, s.assign, s.score, s.grade, riskLabel(s.risk)].map(csvCell).join(","));
     });
     downloadCSV("prediction_results.csv", lines.join("\n"));
-    toast("Results CSV downloaded with predicted scores, grades and risk levels.");
+    toast("Results downloading — check your downloads.");
   });
 
   /* ================= init ================= */
+  $("themeToggle").addEventListener("click", function(){
+    var dark = document.body.classList.toggle("dark");
+    $("themeIcon").innerHTML = dark ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+    $("themeLabel").textContent = dark ? "Light" : "Dark";
+    this.setAttribute("aria-pressed", dark);
+    this.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  });
   setRole("student");
   updateLive();
+  renderAll();
 })();
 </script>
 </body>

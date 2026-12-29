@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Student Performance Prediction System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#ffffff; --bg2:#f2f7ff;
+    --panel:rgba(255,255,255,.8); --panel2:#ffffff;
+    --line:rgba(37,72,140,.13); --line2:rgba(37,72,140,.24);
+    --text:#0e1a33; --muted:#47597e; --faint:#7d8fb3;
+    --cyan:#06b6d4; --blue:#2563eb; --violet:#7c3aed; --pink:#ec4899;
+    --green:#059669; --amber:#d97706; --red:#e11d48;
+    --radius:20px;
+    --shadow:0 24px 55px rgba(59,110,200,.16);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; min-height:100dvh; color:var(--text);
+    font-family:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(1100px 700px at 85% -10%, rgba(167,139,250,.22), transparent 60%),
+      radial-gradient(900px 650px at -10% 25%, rgba(56,189,248,.24), transparent 60%),
+      radial-gradient(800px 600px at 55% 115%, rgba(244,114,182,.16), transparent 60%),
+      linear-gradient(160deg, var(--bg2), var(--bg) 55%);
+    background-attachment:fixed;
+    overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.5rem}
+  ::selection{background:rgba(34,211,238,.4)}
+
+  /* ---------- cinematic bubble + orb backdrop ---------- */
+  #bubbles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(2px);
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), rgba(186,230,253,.30) 45%, rgba(165,180,252,.10) 72%);
+    border:1.5px solid rgba(56,150,248,.40);
+    box-shadow:inset -14px -18px 34px rgba(125,211,252,.38), inset 8px 10px 22px rgba(255,255,255,.9), 0 24px 44px rgba(59,110,200,.18);
+    animation:floaty 9s ease-in-out infinite}
+  .orb.o1{width:150px;height:150px;left:4%;top:12%}
+  .orb.o2{width:84px;height:84px;right:7%;top:16%;animation-delay:-3s}
+  .orb.o3{width:56px;height:56px;left:14%;bottom:14%;animation-delay:-5s}
+  .orb.o4{width:210px;height:210px;right:-60px;bottom:-40px;animation-delay:-1.5s;opacity:.75}
+  @keyframes floaty{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-26px) translateX(10px)}}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;
+    background:radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(147,183,255,.22) 100%)}
+  main{position:relative;z-index:2}
+
+  /* ---------- shared bits ---------- */
+  .glass{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;border-radius:14px;
+    padding:.72rem 1.25rem;font-weight:700;font-size:.98rem;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn-primary{color:#ffffff;background:linear-gradient(120deg,var(--cyan),#60a5fa 55%,var(--violet));
+    box-shadow:0 14px 34px rgba(56,150,248,.42), inset 0 1px 0 rgba(255,255,255,.55)}
+  .btn-primary:hover{box-shadow:0 18px 42px rgba(56,150,248,.55), inset 0 1px 0 rgba(255,255,255,.55)}
+  .btn-ghost{background:var(--panel2);border:1px solid var(--line2);color:var(--text)}
+  .btn-ghost:hover{background:#eef5ff}
+  .btn-sm{padding:.5rem .9rem;font-size:.88rem;border-radius:11px}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .hidden{display:none !important}
+  .badge{display:inline-flex;align-items:center;gap:.35rem;padding:.24rem .65rem;border-radius:999px;
+    font-size:.76rem;font-weight:700;letter-spacing:.02em;border:1px solid var(--line2);background:var(--panel2)}
+  .badge.low{color:#047857;border-color:rgba(5,150,105,.4);background:rgba(16,185,129,.12)}
+  .badge.medium{color:#b45309;border-color:rgba(217,119,6,.4);background:rgba(245,158,11,.13)}
+  .badge.high{color:#be123c;border-color:rgba(225,29,72,.4);background:rgba(244,63,94,.10)}
+  .badge.role{color:#0369a1;border-color:rgba(2,132,199,.4);background:rgba(14,165,233,.12)}
+  label.flabel{display:block;font-size:.83rem;font-weight:600;color:var(--muted);margin:0 0 .4rem}
+  .field{width:100%;background:#fbfdff;border:1px solid var(--line2);border-radius:13px;
+    padding:.72rem .9rem;font-size:1rem;outline:none;transition:border-color .15s,box-shadow .15s}
+  .field:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.25)}
+  .field::placeholder{color:var(--faint)}
+  .err{color:#e11d48;font-size:.88rem;font-weight:600;min-height:1.2em;margin:.55rem 0 0}
+  .okmsg{color:#059669;font-size:.88rem;font-weight:600;margin:.55rem 0 0}
+
+  /* ---------- opening / login ---------- */
+  .hero{min-height:100dvh;display:grid;grid-template-columns:1.12fr .88fr;gap:2.5rem;align-items:center;
+    max-width:1240px;margin:0 auto;padding:2.2rem 1.4rem 3rem;perspective:1200px}
+  .kicker{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .85rem;border-radius:999px;
+    border:1px solid rgba(2,132,199,.35);background:rgba(224,242,254,.9);color:#0369a1;
+    font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  h1.title{font-size:clamp(2.5rem,6.2vw,4.6rem);line-height:1.02;font-weight:900;letter-spacing:-.02em;margin:1.1rem 0 1rem;
+    text-shadow:0 2px 0 #dbeafe, 0 4px 0 #c7d2fe, 0 16px 32px rgba(99,102,241,.30)}
+  h1.title .grad{background:linear-gradient(95deg,#0e7490 5%,#4f46e5 48%,#be185d 95%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-fill-color:transparent;text-shadow:none;
+    filter:drop-shadow(0 3px 0 rgba(199,210,254,.9)) drop-shadow(0 10px 20px rgba(99,102,241,.35))}
+  .lede{font-size:clamp(1rem,1.6vw,1.16rem);line-height:1.6;color:var(--muted);max-width:34rem;margin:0 0 1.6rem}
+  .lede b{color:var(--text)}
+  .feature-row{display:flex;flex-wrap:wrap;gap:.65rem}
+  .feature{display:flex;align-items:center;gap:.55rem;padding:.6rem .95rem;border-radius:14px;
+    background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);font-weight:600;font-size:.9rem;
+    transform-style:preserve-3d;transition:transform .2s,border-color .2s}
+  .feature:hover{transform:translateY(-3px) rotateX(6deg);border-color:rgba(34,211,238,.5)}
+  .feature svg{flex:none}
+  .hero-stats{display:flex;gap:2rem;margin-top:2rem;flex-wrap:wrap}
+  .hero-stats .hs b{display:block;font-size:1.55rem;font-weight:800}
+  .hero-stats .hs span{color:var(--faint);font-size:.82rem;font-weight:600}
+
+  .login-wrap{transform-style:preserve-3d;will-change:transform}
+  .login-card{padding:1.7rem 1.7rem 1.5rem;position:relative;overflow:hidden}
+  .login-card::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(165,243,252,.9),transparent)}
+  .login-card h2{margin:0 0 .3rem;font-size:1.5rem;font-weight:800}
+  .login-card .sub{margin:0 0 1.25rem;color:var(--muted);font-size:.93rem;line-height:1.5}
+  .role-toggle{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;padding:.4rem;border-radius:16px;
+    background:#eaf1fe;border:1px solid var(--line);margin-bottom:1.2rem}
+  .role-toggle button{border:0;border-radius:12px;padding:.75rem .5rem;background:transparent;color:var(--muted);
+    font-weight:700;font-size:.98rem;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:all .2s}
+  .role-toggle button.active{color:#ffffff;background:linear-gradient(120deg,var(--cyan),#818cf8);
+    box-shadow:0 10px 26px rgba(56,150,248,.45)}
+  .login-card .field{margin-bottom:.95rem}
+  .login-btn{width:100%;padding:.9rem;font-size:1.05rem;border-radius:15px}
+  .shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+  .demo-box{margin-top:1.35rem;padding-top:1.15rem;border-top:1px dashed var(--line2)}
+  .demo-box h3{margin:0 0 .25rem;font-size:.92rem;font-weight:800}
+  .demo-box p{margin:0 0 .8rem;color:var(--faint);font-size:.83rem;line-height:1.45}
+  .demo-list{display:grid;gap:.5rem}
+  .demo-acct{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;padding:.6rem .8rem;border-radius:13px;
+    background:#f7faff;border:1px solid var(--line);transition:border-color .15s,background .15s,transform .15s}
+  .demo-acct:hover{border-color:rgba(2,132,199,.55);background:rgba(14,165,233,.10);transform:translateX(3px)}
+  .avatar{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#ffffff;
+    background:linear-gradient(135deg,var(--cyan),#818cf8);box-shadow:0 8px 20px rgba(56,150,248,.4)}
+  .avatar.teacher{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
+  .demo-acct .who{flex:1;min-width:0}
+  .demo-acct .who b{display:block;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .demo-acct .who span{color:var(--faint);font-size:.8rem}
+  .demo-acct .go{color:var(--cyan);font-weight:800;font-size:.85rem;flex:none}
+
+  /* ---------- app shell ---------- */
+  .app{max-width:1240px;margin:0 auto;padding:1.4rem 1.4rem 3.5rem}
+  .topbar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.25rem;margin-bottom:1.2rem}
+  .topbar .brand{display:flex;align-items:center;gap:.8rem;flex:1;min-width:220px}
+  .brand-mark{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 14px 30px rgba(99,102,241,.5);
+    transform:rotate(-6deg)}
+  .topbar h2{margin:0;font-size:1.12rem;font-weight:800;line-height:1.2}
+  .topbar .brand p{margin:.1rem 0 0;color:var(--faint);font-size:.82rem}
+  .user-chip{display:flex;align-items:center;gap:.65rem}
+  .user-chip .who b{display:block;font-size:.95rem;line-height:1.15}
+  .user-chip .who span{color:var(--faint);font-size:.8rem}
+  .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+  .tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;
+    padding:.65rem 1.2rem;font-weight:700;font-size:.95rem;backdrop-filter:blur(10px);transition:all .18s}
+  .tabs button:hover{color:var(--text);border-color:var(--line2)}
+  .tabs button.active{color:#ffffff;background:linear-gradient(120deg,var(--cyan),#818cf8);border-color:transparent;
+    box-shadow:0 12px 28px rgba(56,150,248,.4)}
+  .view{animation:rise .45s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .section-head{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin:.4rem 0 1.1rem}
+  .section-head h3{margin:0;font-size:1.45rem;font-weight:800}
+  .section-head p{margin:.25rem 0 0;color:var(--muted);font-size:.93rem;max-width:42rem;line-height:1.5}
+  .section-head .spacer{flex:1}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.2rem;perspective:900px}
+  .stat{padding:1.15rem 1.2rem;position:relative;overflow:hidden;transition:transform .2s}
+  .stat:hover{transform:translateY(-4px) rotateX(4deg)}
+  .stat .lbl{color:var(--faint);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+  .stat .val{font-size:2.15rem;font-weight:900;line-height:1.1;margin:.3rem 0 .15rem}
+  .stat .note{color:var(--muted);font-size:.85rem}
+  .stat::after{content:"";position:absolute;right:-28px;top:-28px;width:96px;height:96px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,rgba(186,230,253,.6),rgba(186,230,253,.08) 65%);border:1px solid rgba(56,150,248,.28)}
+  .stat.c1 .val{color:var(--cyan)} .stat.c2 .val{color:#6366f1}
+  .stat.c3 .val{color:var(--green)} .stat.c4 .val{color:var(--red)}
+
+  .grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:1.2rem;align-items:start}
+  .card{padding:1.35rem}
+  .card h4{margin:0 0 .3rem;font-size:1.08rem;font-weight:800}
+  .card .hint{margin:0 0 1rem;color:var(--faint);font-size:.87rem;line-height:1.5}
+
+  /* histogram */
+  .histo{display:flex;align-items:flex-end;gap:.7rem;height:170px;padding-top:1.4rem}
+  .histo .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.45rem;height:100%;justify-content:flex-end}
+  .histo .bar{width:100%;max-width:56px;border-radius:10px 10px 4px 4px;min-height:5px;position:relative;
+    background:linear-gradient(180deg,var(--cyan),var(--violet));box-shadow:0 10px 24px rgba(99,102,241,.4);
+    transition:height .7s cubic-bezier(.2,.9,.25,1)}
+  .histo .bar.hot{background:linear-gradient(180deg,var(--pink),#f43f5e)}
+  .histo .bar.good{background:linear-gradient(180deg,#6ee7b7,#0ea5a4)}
+  .histo .cnt{font-weight:800;font-size:.9rem}
+  .histo .rng{color:var(--faint);font-size:.76rem;font-weight:600;white-space:nowrap}
+
+  /* table -> cards on phone */
+  .table-wrap{overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  th{text-align:left;color:var(--faint);font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;
+    padding:.7rem .8rem;border-bottom:1px solid var(--line2)}
+  td{padding:.75rem .8rem;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr{transition:background .15s;cursor:pointer}
+  tbody tr:hover{background:rgba(34,211,238,.06)}
+  td .sname{font-weight:700}
+  .score-pill{display:inline-grid;place-items:center;min-width:52px;padding:.32rem .6rem;border-radius:11px;
+    font-weight:800;font-family:"JetBrains Mono",monospace;background:rgba(14,165,233,.12);color:#0369a1;
+    border:1px solid rgba(2,132,199,.35)}
+  .score-pill.low{background:rgba(16,185,129,.13);color:#047857;border-color:rgba(52,211,153,.4)}
+  .score-pill.medium{background:rgba(245,158,11,.14);color:#b45309;border-color:rgba(251,191,36,.4)}
+  .score-pill.high{background:rgba(244,63,94,.11);color:#be123c;border-color:rgba(251,113,133,.45)}
+  .toolbar{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+  .toolbar .field{flex:1;min-width:180px;width:auto}
+  .empty{padding:2.2rem 1rem;text-align:center;color:var(--muted);line-height:1.6}
+
+  /* predict form */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.05rem 1.2rem}
+  .form-grid .full{grid-column:1/-1}
+  .slider-row{display:flex;align-items:center;gap:.85rem}
+  .slider-row input[type="range"]{flex:1;accent-color:var(--cyan);height:2.5rem}
+  .slider-val{flex:none;min-width:64px;text-align:center;padding:.45rem .4rem;border-radius:11px;
+    background:#eaf1fe;border:1px solid var(--line2);font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.9rem}
+  .live-preview{display:flex;align-items:center;gap:.8rem;margin-top:1.15rem;padding:.85rem 1rem;border-radius:14px;
+    background:rgba(14,165,233,.09);border:1px dashed rgba(2,132,199,.45);font-size:.93rem;color:var(--muted)}
+  .live-preview b{color:var(--text);font-size:1.25rem;font-family:"JetBrains Mono",monospace}
+
+  .result-card{padding:1.5rem;text-align:center;position:relative;overflow:hidden}
+  .result-card::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(420px 240px at 50% -60px,rgba(56,189,248,.24),transparent 70%);pointer-events:none}
+  .gauge-wrap{position:relative;width:230px;max-width:80%;margin:.4rem auto 0}
+  .gauge-num{position:absolute;inset:auto 0 6px 0;text-align:center}
+  .gauge-num b{font-size:3rem;font-weight:900;line-height:1;font-family:"JetBrains Mono",monospace}
+  .gauge-num span{display:block;color:var(--faint);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:.2rem}
+  .result-meta{display:flex;justify-content:center;gap:.55rem;flex-wrap:wrap;margin:1rem 0 1.2rem}
+  .factor{margin:.65rem 0;text-align:left}
+  .factor .frow{display:flex;justify-content:space-between;font-size:.87rem;font-weight:600;color:var(--muted);margin-bottom:.32rem}
+  .factor .frow b{color:var(--text)}
+  .factor .track{height:9px;border-radius:99px;background:rgba(14,26,51,.09);overflow:hidden}
+  .factor .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));
+    transition:width .8s cubic-bezier(.2,.9,.25,1)}
+  .tips{text-align:left;margin-top:1.25rem;padding-top:1.1rem;border-top:1px dashed var(--line2)}
+  .tips h5{margin:0 0 .6rem;font-size:.95rem;font-weight:800}
+  .tips ul{margin:0;padding:0;list-style:none;display:grid;gap:.55rem}
+  .tips li{display:flex;gap:.6rem;color:var(--muted);font-size:.92rem;line-height:1.5}
+  .tips li svg{flex:none;margin-top:.18rem}
+
+  /* upload */
+  .dropzone{border:2px dashed rgba(34,211,238,.45);border-radius:var(--radius);padding:2.4rem 1.4rem;text-align:center;
+    background:rgba(224,242,254,.55);transition:all .2s;cursor:pointer}
+  .dropzone:hover,.dropzone.drag{background:rgba(186,230,253,.65);border-color:var(--cyan);transform:scale(1.005)}
+  .dropzone .dz-icon{width:74px;height:74px;margin:0 auto 1rem;border-radius:24px;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(125,211,252,.5),rgba(196,181,253,.55));border:1px solid var(--line2);
+    box-shadow:0 18px 36px rgba(59,110,200,.25);animation:floaty 5s ease-in-out infinite}
+  .dropzone h4{margin:0 0 .4rem;font-size:1.2rem;font-weight:800}
+  .dropzone p{margin:0 auto;color:var(--muted);font-size:.93rem;line-height:1.6;max-width:30rem}
+  code.cols{display:inline-block;margin-top:.9rem;padding:.55rem .9rem;border-radius:11px;background:rgba(5,9,20,.65);
+    border:1px solid var(--line2);font-family:"JetBrains Mono",monospace;font-size:.8rem;color:#a5f3fc;word-break:break-all}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.2rem}
+  .step{padding:1.15rem}
+  .step .n{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;color:#ffffff;
+    background:linear-gradient(135deg,var(--cyan),#818cf8);margin-bottom:.7rem}
+  .step h5{margin:0 0 .35rem;font-size:.98rem;font-weight:800}
+  .step p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.55}
+
+  .toast{position:fixed;left:50%;bottom:calc(1.3rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,140%);z-index:50;max-width:min(92vw,480px);padding:.85rem 1.2rem;border-radius:15px;
+    background:rgba(10,16,34,.92);border:1px solid rgba(34,211,238,.5);color:var(--text);font-weight:600;font-size:.93rem;
+    box-shadow:var(--shadow);backdrop-filter:blur(14px);transition:transform .35s cubic-bezier(.2,.9,.25,1);text-align:center}
+  .toast.show{transform:translate(-50%,0)}
+  footer.foot{max-width:1240px;margin:0 auto;padding:0 1.4rem 2.2rem;color:var(--faint);font-size:.85rem;
+    display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;position:relative;z-index:2}
+
+
+  /* ---------- entrance + login transition animation ---------- */
+  @keyframes enterUp{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:translateY(44px) scale(.94) rotateX(9deg)}to{opacity:1;transform:none}}
+  .hero .kicker{animation:enterUp .55s 0s both}
+  .hero h1.title{animation:enterUp .6s .07s both}
+  .hero .lede{animation:enterUp .6s .16s both}
+  .hero .feature-row{animation:enterUp .6s .25s both}
+  .hero .hero-stats{animation:enterUp .6s .34s both}
+  .login-wrap{animation:popIn .7s .22s both}
+  #appView{animation:enterUp .65s both}
+  #enterFx{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;
+    background:radial-gradient(900px 620px at 80% 0%,rgba(167,139,250,.35),transparent 60%),
+               radial-gradient(900px 620px at 10% 90%,rgba(56,189,248,.38),transparent 60%),
+               linear-gradient(160deg,#ffffff,#eef6ff);
+    opacity:0;pointer-events:none;transition:opacity .4s ease}
+  #enterFx.show{opacity:1;pointer-events:auto}
+  #enterFx .fx-center{text-align:center;position:relative;z-index:2;padding:1rem}
+  #enterFx.show .fx-center{animation:fxPop .8s cubic-bezier(.2,.9,.25,1.25) both}
+  @keyframes fxPop{from{opacity:0;transform:scale(.7) translateY(30px)}to{opacity:1;transform:none}}
+  .fx-logo{width:92px;height:92px;margin:0 auto 1.1rem;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 32% 28%,#ffffff,rgba(186,230,253,.75) 48%,rgba(165,180,252,.45));
+    border:2px solid rgba(56,150,248,.5);
+    box-shadow:inset -12px -16px 30px rgba(125,211,252,.5),0 26px 50px rgba(59,110,200,.3);
+    animation:floaty 3.2s ease-in-out infinite}
+  #enterFx h3{margin:0;font-size:clamp(1.7rem,5vw,2.6rem);font-weight:900;letter-spacing:-.01em;
+    background:linear-gradient(95deg,#0891b2,#6366f1 55%,#db2777);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  #enterFx p{margin:.45rem 0 0;color:var(--muted);font-weight:600;font-size:1.02rem}
+  .fx-ring{position:absolute;left:50%;top:50%;width:180px;height:180px;border-radius:50%;
+    border:2px solid rgba(56,189,248,.55);transform:translate(-50%,-50%) scale(.4);opacity:0}
+  #enterFx.show .fx-ring{animation:fxRing 1.15s ease-out both}
+  #enterFx.show .fx-ring.r2{animation-delay:.18s;border-color:rgba(167,139,250,.55)}
+  #enterFx.show .fx-ring.r3{animation-delay:.36s;border-color:rgba(244,114,182,.5)}
+  @keyframes fxRing{0%{transform:translate(-50%,-50%) scale(.4);opacity:.9}
+    100%{transform:translate(-50%,-50%) scale(4.6);opacity:0}}
+  .fx-bubble{position:absolute;bottom:-90px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(186,230,253,.35) 48%,rgba(165,180,252,.12) 72%);
+    border:1.5px solid rgba(56,150,248,.45);
+    box-shadow:inset -8px -10px 20px rgba(125,211,252,.4)}
+  #enterFx.show .fx-bubble{animation:fxRise 1.25s ease-in both}
+  @keyframes fxRise{from{transform:translateY(0) scale(.7);opacity:0}
+    18%{opacity:1}to{transform:translateY(-112vh) scale(1.15);opacity:.15}}
+
+  @media (max-width:960px){
+    .hero{grid-template-columns:1fr;gap:1.8rem;padding-top:1.6rem}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .grid-2{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+    .orb.o1{width:96px;height:96px}.orb.o4{width:140px;height:140px}
+  }
+  @media (max-width:640px){
+    .app{padding:1rem .9rem 3rem}
+    .hero{padding:1.3rem 1rem 2.4rem}
+    .login-card{padding:1.35rem 1.15rem 1.25rem}
+    .form-grid{grid-template-columns:1fr}
+    .stat-grid{gap:.7rem}
+    .stat{padding:1rem}
+    .stat .val{font-size:1.7rem}
+    .hero-stats{gap:1.3rem}
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tbody tr{padding:.9rem 1rem;border-bottom:1px solid var(--line2)}
+    td{border:0;padding:.32rem 0;display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:right}
+    td::before{content:attr(data-label);color:var(--faint);font-size:.78rem;font-weight:700;
+      text-transform:uppercase;letter-spacing:.06em;text-align:left}
+    td:first-child{padding-bottom:.55rem}
+    td:first-child::before{display:none}
+    td:first-child .sname{font-size:1.05rem}
+    .card{padding:1.1rem}
+    .histo{gap:.45rem}
+    .topbar{padding:.9rem 1rem}
+    .user-chip .who{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<canvas id="bubbles" aria-hidden="true"></canvas>
+<div class="orb o1" aria-hidden="true"></div>
+<div class="orb o2" aria-hidden="true"></div>
+<div class="orb o3" aria-hidden="true"></div>
+<div class="orb o4" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main>
+  <!-- ============ OPENING / LOGIN ============ -->
+  <section id="authView" class="hero">
+    <div>
+      <span class="kicker"><span class="dot"></span> AI &amp; Data Science Project</span>
+      <h1 class="title">Student<br />Performance<br /><span class="grad">Prediction System</span></h1>
+      <p class="lede">Predict a student&rsquo;s exam score <b>before the exam</b> — from study hours, attendance,
+        previous marks, sleep and assignments. Spot at-risk students early and help them in time.</p>
+      <div class="feature-row">
+        <span class="feature"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>ML Score Prediction</span>
+        <span class="feature"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>CSV Class Upload</span>
+        <span class="feature"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4m0 3v.01"/></svg>At-Risk Alerts</span>
+        <span class="feature"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>Smart Study Tips</span>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><b>500</b><span>students in training data</span></div>
+        <div class="hs"><b>0.75</b><span>model R&sup2; score</span></div>
+        <div class="hs"><b>&plusmn;4.2</b><span>avg. error (marks)</span></div>
+      </div>
+    </div>
+
+    <div class="login-wrap" id="loginTilt">
+      <div class="glass login-card" id="loginCard">
+        <h2>Welcome back</h2>
+        <p class="sub">Choose your role and log in with your user ID. Only the registered IDs below can enter.</p>
+        <div class="role-toggle" role="tablist" aria-label="Login role">
+          <button type="button" id="roleStudent" class="active" aria-pressed="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg>
+            Student Login
+          </button>
+          <button type="button" id="roleTeacher" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4m-4 0h8M8 12l3-3 2 2 3-4"/></svg>
+            Teacher Login
+          </button>
+        </div>
+        <form id="loginForm" autocomplete="off">
+          <label class="flabel" for="loginId">User ID</label>
+          <input class="field mono" id="loginId" type="text" placeholder="e.g. STU001" autocapitalize="characters" spellcheck="false" />
+          <label class="flabel" for="loginPass">Password</label>
+          <input class="field" id="loginPass" type="password" placeholder="Enter your password" />
+          <button class="btn btn-primary login-btn" type="submit">
+            Enter Dashboard
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+          <p class="err" id="loginErr" role="alert"></p>
+        </form>
+        <div class="demo-box">
+          <h3>Easy login — demo accounts</h3>
+          <p>Tap any account to log in instantly. These are the only 5 registered user IDs.</p>
+          <div class="demo-list" id="demoList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section id="appView" class="app hidden">
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V11M9.5 20V5M15 20v-7M20.5 20V8"/></svg>
+        </div>
+        <div>
+          <h2>Student Performance Prediction</h2>
+          <p id="datasetLabel">Demo class data &middot; 10 students</p>
+        </div>
+      </div>
+      <div class="user-chip">
+        <div class="avatar" id="userAvatar">VP</div>
+        <div class="who"><b id="userName">—</b><span id="userMeta">—</span></div>
+        <span class="badge role" id="userRole">Student</span>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="Dashboard sections"></nav>
+
+    <!-- Overview -->
+    <div class="view" id="view-overview">
+      <div class="section-head">
+        <div>
+          <h3 id="overviewTitle">Class overview</h3>
+          <p>Every student&rsquo;s predicted score, grade and risk level — highest first. Tap a student to open them in the predictor.</p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm" id="downloadResultsBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+          Download results CSV
+        </button>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="grid-2">
+        <div class="glass card table-wrap">
+          <h4>Student predictions</h4>
+          <p class="hint">Predicted by the regression model from study hours, attendance, previous score, sleep and assignments.</p>
+          <div class="toolbar">
+            <input class="field" id="searchBox" type="search" placeholder="Search student name…" aria-label="Search student name" />
+            <select class="field" id="riskFilter" aria-label="Filter by risk level" style="flex:0 1 180px">
+              <option value="all">All risk levels</option>
+              <option value="low">Low risk</option>
+              <option value="medium">Medium risk</option>
+              <option value="high">High risk</option>
+            </select>
+          </div>
+          <div id="tableHost"></div>
+        </div>
+        <div class="glass card">
+          <h4>Score distribution</h4>
+          <p class="hint">How the class is spread across predicted score ranges.</p>
+          <div class="histo" id="histo"></div>
+          <div class="tips">
+            <h5>Needs attention first</h5>
+            <ul id="attentionList"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Predict -->
+    <div class="view hidden" id="view-predict">
+      <div class="section-head">
+        <div>
+          <h3 id="predictTitle">Predict a student&rsquo;s score</h3>
+          <p>Move the sliders — the prediction updates live, so you can try &ldquo;what if I study one more hour?&rdquo;</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="glass card">
+          <h4>Student details</h4>
+          <p class="hint">Fill the details, then press Predict for the full report with grade, risk level and tips.</p>
+          <form id="predictForm">
+            <div class="form-grid">
+              <div class="full">
+                <label class="flabel" for="pName">Student name</label>
+                <input class="field" id="pName" type="text" placeholder="e.g. Priya Sharma" autocomplete="off" />
+              </div>
+              <div>
+                <label class="flabel" for="pStudy">Study hours / day</label>
+                <div class="slider-row"><input type="range" id="pStudy" min="0" max="12" step="0.5" value="4" /><span class="slider-val" id="pStudyVal">4 h</span></div>
+              </div>
+              <div>
+                <label class="flabel" for="pSleep">Sleep hours / night</label>
+                <div class="slider-row"><input type="range" id="pSleep" min="3" max="11" step="0.5" value="7" /><span class="slider-val" id="pSleepVal">7 h</span></div>
+              </div>
+              <div>
+                <label class="flabel" for="pAttendance">Attendance %</label>
+                <div class="slider-row"><input type="range" id="pAttendance" min="0" max="100" step="1" value="85" /><span class="slider-val" id="pAttendanceVal">85%</span></div>
+              </div>
+              <div>
+                <label class="flabel" for="pPrev">Previous exam score</label>
+                <div class="slider-row"><input type="range" id="pPrev" min="0" max="100" step="1" value="70" /><span class="slider-val" id="pPrevVal">70</span></div>
+              </div>
+              <div class="full">
+                <label class="flabel" for="pAssign">Assignments completed %</label>
+                <div class="slider-row"><input type="range" id="pAssign" min="0" max="100" step="1" value="80" /><span class="slider-val" id="pAssignVal">80%</span></div>
+              </div>
+            </div>
+            <div class="live-preview">
+              <span>Live predicted score</span><b id="liveScore">—</b><span id="liveGrade"></span>
+            </div>
+            <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.15rem">
+              <button class="btn btn-primary" type="submit" style="flex:1;min-width:170px">Predict performance</button>
+              <button class="btn btn-ghost" type="button" id="addToClassBtn">Add to class list</button>
+            </div>
+            <p class="err" id="predictErr" role="alert"></p>
+          </form>
+        </div>
+        <div class="glass result-card" id="resultCard">
+          <h4 style="margin:0;font-size:1.08rem;font-weight:800" id="resultName">Your prediction</h4>
+          <p class="hint" style="margin:.3rem 0 0;color:var(--faint);font-size:.87rem">Press Predict and the full report appears here.</p>
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 220 122" width="100%" aria-hidden="true">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#fb7185"/><stop offset=".45" stop-color="#fbbf24"/>
+                  <stop offset=".75" stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/>
+                </linearGradient>
+              </defs>
+              <path d="M14 112 A96 96 0 0 1 206 112" fill="none" stroke="rgba(14,26,51,.10)" stroke-width="17" stroke-linecap="round"/>
+              <path id="gaugeArc" d="M14 112 A96 96 0 0 1 206 112" fill="none" stroke="url(#gaugeGrad)" stroke-width="17"
+                    stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302"
+                    style="transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.25,1)"/>
+            </svg>
+            <div class="gauge-num"><b id="resultScore">––</b><span>Predicted score / 100</span></div>
+          </div>
+          <div class="result-meta" id="resultMeta"></div>
+          <div id="factorHost"></div>
+          <div class="tips hidden" id="tipsBox">
+            <h5>Smart tips to improve</h5>
+            <ul id="tipsList"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload -->
+    <div class="view hidden" id="view-upload">
+      <div class="section-head">
+        <div>
+          <h3>Upload student data</h3>
+          <p>Upload a CSV file with your students&rsquo; details and the system predicts every student&rsquo;s score, grade and risk level instantly.</p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm" id="downloadSampleBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+          Download sample CSV
+        </button>
+      </div>
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a CSV file of student details">
+        <div class="dz-icon" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m0 0 4.5 4.5M12 5 7.5 9.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        </div>
+        <h4>Drop your students CSV here</h4>
+        <p>or tap to choose a file from your device. The file needs these columns:</p>
+        <code class="cols">name, study_hours, attendance, previous_score, sleep_hours, assignments</code>
+        <p class="okmsg" id="uploadMsg"></p>
+        <p class="err" id="uploadErr" role="alert"></p>
+      </div>
+      <input type="file" id="fileInput" accept=".csv,text/csv" class="hidden" />
+      <div class="steps">
+        <div class="glass step"><div class="n">1</div><h5>Download the sample</h5><p>Tap &ldquo;Download sample CSV&rdquo; to get the ready-made students file with the correct columns.</p></div>
+        <div class="glass step"><div class="n">2</div><h5>Add your students</h5><p>Open it in Excel or Google Sheets, replace the rows with your real students&rsquo; details, and save as CSV.</p></div>
+        <div class="glass step"><div class="n">3</div><h5>Upload &amp; predict</h5><p>Drop the file above. Scores, grades, risk levels and the class chart update immediately — then download the results.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Student Performance Prediction System &middot; AI &amp; Data Science</span>
+  <span>Regression model &middot; R&sup2; 0.75 &middot; trained on 500 students</span>
+</footer>
+<div id="enterFx" aria-hidden="true">
+  <div class="fx-ring"></div><div class="fx-ring r2"></div><div class="fx-ring r3"></div>
+  <div class="fx-center">
+    <div class="fx-logo">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V11M9.5 20V5M15 20v-7M20.5 20V8"/></svg>
+    </div>
+    <h3 id="fxWelcome">Welcome</h3>
+    <p id="fxSub">Opening your dashboard…</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ================= accounts ================= */
+  var ACCOUNTS = [
+    { id:"STU001", pass:"stu123", role:"student", name:"Vishnu Prasaadh", meta:"CSE · 3rd Year",
+      profile:{ study:4, attendance:82, prev:68, sleep:7, assign:78 } },
+    { id:"STU002", pass:"stu123", role:"student", name:"Priya Sharma", meta:"CSE · 3rd Year",
+      profile:{ study:6, attendance:94, prev:88, sleep:7.5, assign:96 } },
+    { id:"STU003", pass:"stu123", role:"student", name:"Karthik Raj", meta:"CSE · 3rd Year",
+      profile:{ study:2.5, attendance:71, prev:55, sleep:6, assign:60 } },
+    { id:"TCH001", pass:"tch123", role:"teacher", name:"Prof. Meena R.", meta:"AI & Data Science Dept.",
+      profile:null },
+    { id:"TCH002", pass:"tch123", role:"teacher", name:"Prof. Arjun D.", meta:"CSE Dept.",
+      profile:null }
+  ];
+
+  /* ================= demo class ================= */
+  var DEMO_CLASS = [
+    { name:"Vishnu Prasaadh", study:4,   attendance:82, prev:68, sleep:7,   assign:78 },
+    { name:"Priya Sharma",    study:6,   attendance:94, prev:88, sleep:7.5, assign:96 },
+    { name:"Karthik Raj",     study:2.5, attendance:71, prev:55, sleep:6,   assign:60 },
+    { name:"Ananya Iyer",     study:7,   attendance:97, prev:92, sleep:8,   assign:98 },
+    { name:"Rahul Verma",     study:3,   attendance:76, prev:61, sleep:6.5, assign:70 },
+    { name:"Sneha Patel",     study:5,   attendance:89, prev:79, sleep:7,   assign:88 },
+    { name:"Mohammed Faiz",   study:1.5, attendance:63, prev:47, sleep:5.5, assign:45 },
+    { name:"Divya Nair",      study:5.5, attendance:91, prev:84, sleep:7.5, assign:92 },
+    { name:"Arun Kumar",      study:3.5, attendance:80, prev:66, sleep:6,   assign:72 },
+    { name:"Kavitha M.",      study:4.5, attendance:86, prev:73, sleep:7,   assign:81 }
+  ];
+
+  /* ================= prediction model =================
+     Linear-regression style model (same approach as the Python project):
+     score = -5 + 3.8·study + 0.22·attendance + 0.38·previous
+             + 1.1·sleep + 0.12·assignments, clamped to 0–100.       */
+  function predict(s){
+    var raw = -5 + 3.8*s.study + 0.22*s.attendance + 0.38*s.prev + 1.1*s.sleep + 0.12*s.assign;
+    return Math.max(0, Math.min(100, Math.round(raw)));
+  }
+  function gradeOf(score){
+    if(score>=90) return "A+"; if(score>=80) return "A"; if(score>=70) return "B";
+    if(score>=60) return "C"; if(score>=50) return "D"; return "F";
+  }
+  function riskOf(score){
+    if(score>=65) return "low"; if(score>=50) return "medium"; return "high";
+  }
+  function riskLabel(r){ return r==="low" ? "Low risk" : r==="medium" ? "Medium risk" : "High risk"; }
+  function enrich(s){
+    var score = predict(s);
+    return { name:s.name, study:s.study, attendance:s.attendance, prev:s.prev,
+             sleep:s.sleep, assign:s.assign, score:score, grade:gradeOf(score), risk:riskOf(score) };
+  }
+  function tipsFor(s){
+    var tips = [];
+    if(s.study < 3) tips.push("Study time is low — even 1 extra focused hour a day can add about 4 marks.");
+    else if(s.study < 5) tips.push("Good base. Push study time towards 5–6 hours with short breaks to climb a grade.");
+    if(s.attendance < 75) tips.push("Attendance is below 75% — missing classes is the fastest way to lose marks. Aim for 85%+.");
+    else if(s.attendance < 85) tips.push("Attendance can improve — every class attended makes revision much easier.");
+    if(s.sleep < 6.5) tips.push("Sleep is under 6.5 hours. Memory consolidates during sleep — target 7–8 hours before exams.");
+    if(s.assign < 70) tips.push("Many assignments are incomplete. Finishing them is free practice and free marks.");
+    else if(s.assign < 85) tips.push("Submit the remaining assignments — they directly lift the internal score.");
+    if(s.prev < 60) tips.push("Previous score needs support: revise basics first, then attempt previous-year questions daily.");
+    if(tips.length === 0) tips.push("Excellent habits across the board — keep this routine and focus on mock tests to reach A+.");
+    return tips.slice(0,4);
+  }
+  function esc(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function initials(name){
+    var parts = name.replace(/^(Prof\.|Dr\.)\s*/,"").trim().split(/\s+/);
+    return ((parts[0]||"")[0]||"") + ((parts[1]||"")[0]||"");
+  }
+
+  /* ================= state ================= */
+  var currentUser = null;
+  var selectedRole = "student";
+  var dataset = DEMO_CLASS.map(enrich);
+  var datasetName = "Demo class data";
+
+  /* ================= toast ================= */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+  }
+
+  /* ================= bubbles backdrop ================= */
+  (function bubbles(){
+    var canvas = $("bubbles"), ctx = canvas.getContext("2d");
+    var W, H, parts = [], pointer = { x:-9999, y:-9999 };
+    function resize(){
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize(); window.addEventListener("resize", resize);
+    var COUNT = Math.min(90, Math.max(40, Math.floor(window.innerWidth / 16)));
+    var hues = [190, 210, 255, 285, 325];
+    for(var i=0;i<COUNT;i++){
+      parts.push({
+        x: Math.random()*window.innerWidth,
+        y: Math.random()*window.innerHeight,
+        r: 2 + Math.random()*26,
+        depth: 0.3 + Math.random()*0.7,
+        speed: 0.25 + Math.random()*0.85,
+        sway: Math.random()*Math.PI*2,
+        swaySpeed: 0.004 + Math.random()*0.012,
+        hue: hues[Math.floor(Math.random()*hues.length)]
+      });
+    }
+    window.addEventListener("pointermove", function(e){ pointer.x = e.clientX; pointer.y = e.clientY; });
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<parts.length;i++){
+        var p = parts[i];
+        if(!reduced){
+          p.y -= p.speed * p.depth;
+          p.sway += p.swaySpeed;
+          p.x += Math.sin(p.sway) * 0.45 * p.depth;
+          var dx = p.x - pointer.x, dy = p.y - pointer.y;
+          var d2 = dx*dx + dy*dy;
+          if(d2 < 14400 && d2 > 1){
+            var d = Math.sqrt(d2), push = (120 - d) / 120 * 1.6 * p.depth;
+            p.x += dx/d * push; p.y += dy/d * push;
+          }
+          if(p.y < -40){ p.y = H + 40; p.x = Math.random()*W; }
+          if(p.x < -40) p.x = W + 40; if(p.x > W + 40) p.x = -40;
+        }
+        var g = ctx.createRadialGradient(p.x - p.r*0.35, p.y - p.r*0.35, p.r*0.1, p.x, p.y, p.r);
+        g.addColorStop(0, "hsla(" + p.hue + ",90%,76%," + (0.40*p.depth) + ")");
+        g.addColorStop(0.55, "hsla(" + p.hue + ",90%,66%," + (0.18*p.depth) + ")");
+        g.addColorStop(1, "hsla(" + p.hue + ",90%,65%,0)");
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = "hsla(" + p.hue + ",90%,52%," + (0.50*p.depth) + ")";
+        ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(p.x - p.r*0.38, p.y - p.r*0.42, Math.max(1, p.r*0.16), 0, Math.PI*2);
+        ctx.fillStyle = "rgba(255,255,255," + (0.85*p.depth) + ")"; ctx.fill();
+      }
+      if(!reduced) requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  /* ================= 3D tilt on login card ================= */
+  (function tilt(){
+    if(reduced || !window.matchMedia("(hover:hover)").matches) return;
+    var wrap = $("loginTilt"), card = $("loginCard");
+    wrap.addEventListener("pointermove", function(e){
+      var r = wrap.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5;
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = "rotateY(" + (px*9) + "deg) rotateX(" + (-py*9) + "deg) translateZ(0)";
+      card.style.transition = "transform .08s linear";
+    });
+    wrap.addEventListener("pointerleave", function(){
+      card.style.transition = "transform .6s cubic-bezier(.2,.9,.25,1)";
+      card.style.transform = "rotateY(0deg) rotateX(0deg)";
+    });
+  })();
+
+  /* ================= login ================= */
+  function setRole(role){
+    selectedRole = role;
+    $("roleStudent").classList.toggle("active", role === "student");
+    $("roleTeacher").classList.toggle("active", role === "teacher");
+    $("roleStudent").setAttribute("aria-pressed", role === "student");
+    $("roleTeacher").setAttribute("aria-pressed", role === "teacher");
+    $("loginId").placeholder = role === "student" ? "e.g. STU001" : "e.g. TCH001";
+    $("loginErr").textContent = "";
+    renderDemoList();
+  }
+  $("roleStudent").addEventListener("click", function(){ setRole("student"); });
+  $("roleTeacher").addEventListener("click", function(){ setRole("teacher"); });
+
+  function renderDemoList(){
+    var host = $("demoList"); host.innerHTML = "";
+    ACCOUNTS.filter(function(a){ return a.role === selectedRole; }).forEach(function(a){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "demo-acct";
+      b.innerHTML =
+        '<span class="avatar' + (a.role === "teacher" ? " teacher" : "") + '">' + esc(initials(a.name).toUpperCase()) + '</span>' +
+        '<span class="who"><b>' + esc(a.name) + '</b><span class="mono">' + a.id + ' &middot; ' + a.pass + '</span></span>' +
+        '<span class="go">Tap to login &rarr;</span>';
+      b.addEventListener("click", function(){
+        $("loginId").value = a.id; $("loginPass").value = a.pass;
+        doLogin(a.id, a.pass);
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function doLogin(id, pass){
+    id = (id || "").trim().toUpperCase(); pass = pass || "";
+    var acct = null;
+    for(var i=0;i<ACCOUNTS.length;i++){ if(ACCOUNTS[i].id === id) acct = ACCOUNTS[i]; }
+    var err = $("loginErr");
+    function fail(msg){
+      err.textContent = msg;
+      var card = $("loginCard");
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    }
+    if(!id || !pass){ fail("Enter your user ID and password — or tap a demo account below."); return; }
+    if(!acct){ fail("This user ID is not registered. Only the 5 demo IDs can log in."); return; }
+    if(acct.role !== selectedRole){
+      fail("That is a " + acct.role + " ID. Switch to " + (acct.role === "student" ? "Student" : "Teacher") + " Login above.");
+      return;
+    }
+    if(acct.pass !== pass){ fail("Wrong password for " + id + ". Check the demo accounts below."); return; }
+    err.textContent = "";
+    playEnter(acct);
+  }
+  $("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    doLogin($("loginId").value, $("loginPass").value);
+  });
+
+  /* ================= app entry / tabs ================= */
+  var TAB_DEFS = {
+    overview: "Class Overview",
+    predict: "Predict Score",
+    upload: "Upload CSV"
+  };
+  /* cinematic bubble-burst transition into the dashboard */
+  function playEnter(acct){
+    if(reduced){ enterApp(acct); return; }
+    var fx = $("enterFx");
+    $("fxWelcome").textContent = "Welcome, " + acct.name;
+    $("fxSub").textContent = "Opening your " + acct.role + " dashboard…";
+    fx.querySelectorAll(".fx-bubble").forEach(function(el){ el.remove(); });
+    for(var i=0;i<30;i++){
+      var b = document.createElement("span");
+      b.className = "fx-bubble";
+      var size = 14 + Math.random()*72;
+      b.style.width = size + "px"; b.style.height = size + "px";
+      b.style.left = (Math.random()*96) + "%";
+      b.style.animationDelay = (Math.random()*0.45) + "s";
+      fx.appendChild(b);
+    }
+    fx.classList.remove("show"); void fx.offsetWidth; fx.classList.add("show");
+    setTimeout(function(){ enterApp(acct); }, 780);
+    setTimeout(function(){ fx.classList.remove("show"); }, 1250);
+  }
+  function enterApp(acct){
+    currentUser = acct;
+    $("authView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("userName").textContent = acct.name;
+    $("userMeta").textContent = acct.id + " · " + acct.meta;
+    $("userRole").textContent = acct.role === "teacher" ? "Teacher" : "Student";
+    var av = $("userAvatar");
+    av.textContent = initials(acct.name).toUpperCase();
+    av.className = "avatar" + (acct.role === "teacher" ? " teacher" : "");
+    $("overviewTitle").textContent = acct.role === "teacher" ? "Class overview" : "Class overview";
+    $("predictTitle").textContent = acct.role === "student" ? "My score prediction" : "Predict a student's score";
+
+    var tabs = acct.role === "teacher" ? ["overview","predict","upload"] : ["predict","overview","upload"];
+    var nav = $("tabs"); nav.innerHTML = "";
+    tabs.forEach(function(key){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = TAB_DEFS[key]; b.dataset.view = key;
+      b.addEventListener("click", function(){ showView(key); });
+      nav.appendChild(b);
+    });
+
+    if(acct.profile){
+      fillPredictForm(acct.name, acct.profile);
+    }
+    renderAll();
+    showView(tabs[0]);
+    window.scrollTo({ top:0, behavior: reduced ? "auto" : "smooth" });
+    toast("Welcome, " + acct.name + " — logged in as " + acct.role + ".");
+  }
+  function showView(key){
+    ["overview","predict","upload"].forEach(function(k){
+      $("view-" + k).classList.toggle("hidden", k !== key);
+    });
+    var btns = $("tabs").querySelectorAll("button");
+    btns.forEach(function(b){ b.classList.toggle("active", b.dataset.view === key); });
+    if(key === "predict") updateLive();
+  }
+  $("logoutBtn").addEventListener("click", function(){
+    currentUser = null;
+    $("appView").classList.add("hidden");
+    $("authView").classList.remove("hidden");
+    $("loginPass").value = "";
+    window.scrollTo({ top:0, behavior: reduced ? "auto" : "smooth" });
+    toast("Logged out. See you soon!");
+  });
+
+  /* ================= overview rendering ================= */
+  function renderAll(){
+    $("datasetLabel").textContent = datasetName + " · " + dataset.length + " student" + (dataset.length === 1 ? "" : "s");
+    renderStats(); renderTable(); renderHisto(); renderAttention();
+  }
+  function renderStats(){
+    var n = dataset.length;
+    var avg = n ? Math.round(dataset.reduce(function(a,s){ return a + s.score; },0) / n) : 0;
+    var excellent = dataset.filter(function(s){ return s.score >= 80; }).length;
+    var atRisk = dataset.filter(function(s){ return s.risk === "high"; }).length;
+    var cards = [
+      { cls:"c1", lbl:"Students analysed", val:n, note:datasetName },
+      { cls:"c2", lbl:"Average predicted score", val:avg, note:"out of 100 · grade " + gradeOf(avg) },
+      { cls:"c3", lbl:"Excellent (80+)", val:excellent, note:n ? Math.round(excellent/n*100) + "% of the class" : "—" },
+      { cls:"c4", lbl:"At risk (below 50)", val:atRisk, note:atRisk ? "need support now" : "nobody at high risk" }
+    ];
+    $("statGrid").innerHTML = cards.map(function(c){
+      return '<div class="glass stat ' + c.cls + '"><div class="lbl">' + c.lbl + '</div>' +
+             '<div class="val">' + c.val + '</div><div class="note">' + esc(c.note) + '</div></div>';
+    }).join("");
+  }
+  function sortedDataset(){
+    return dataset.slice().sort(function(a,b){ return b.score - a.score; });
+  }
+  function renderTable(){
+    var q = ($("searchBox").value || "").trim().toLowerCase();
+    var risk = $("riskFilter").value;
+    var rows = sortedDataset().filter(function(s){
+      return (!q || s.name.toLowerCase().indexOf(q) !== -1) && (risk === "all" || s.risk === risk);
+    });
+    var host = $("tableHost");
+    if(rows.length === 0){
+      host.innerHTML = '<div class="empty">No students match. Try a different search, or upload a CSV in the Upload tab.</div>';
+      return;
+    }
+    var html = '<table><thead><tr><th>Student</th><th>Study</th><th>Attend.</th><th>Previous</th>' +
+               '<th>Predicted</th><th>Grade</th><th>Risk</th></tr></thead><tbody>';
+    rows.forEach(function(s){
+      html += '<tr data-name="' + esc(s.name) + '" title="Open in predictor">' +
+        '<td data-label="Student"><span class="sname">' + esc(s.name) + '</span></td>' +
+        '<td data-label="Study hours">' + s.study + ' h</td>' +
+        '<td data-label="Attendance">' + s.attendance + '%</td>' +
+        '<td data-label="Previous score">' + s.prev + '</td>' +
+        '<td data-label="Predicted score"><span class="score-pill ' + s.risk + '">' + s.score + '</span></td>' +
+        '<td data-label="Grade"><b>' + s.grade + '</b></td>' +
+        '<td data-label="Risk"><span class="badge ' + s.risk + '">' + riskLabel(s.risk) + '</span></td></tr>';
+    });
+    html += '</tbody></table>';
+    host.innerHTML = html;
+    host.querySelectorAll("tbody tr").forEach(function(tr){
+      tr.addEventListener("click", function(){
+        var s = null;
+        dataset.forEach(function(x){ if(x.name === tr.dataset.name) s = x; });
+        if(s){
+          fillPredictForm(s.name, s);
+          showView("predict");
+          runPrediction();
+        }
+      });
+    });
+  }
+  $("searchBox").addEventListener("input", renderTable);
+  $("riskFilter").addEventListener("change", renderTable);
+
+  function renderHisto(){
+    var buckets = [
+      { label:"<50", min:0, max:49, cls:"hot" },
+      { label:"50–59", min:50, max:59, cls:"" },
+      { label:"60–69", min:60, max:69, cls:"" },
+      { label:"70–79", min:70, max:79, cls:"" },
+      { label:"80–89", min:80, max:89, cls:"good" },
+      { label:"90+", min:90, max:100, cls:"good" }
+    ];
+    var counts = buckets.map(function(b){
+      return dataset.filter(function(s){ return s.score >= b.min && s.score <= b.max; }).length;
+    });
+    var max = Math.max.apply(null, counts.concat([1]));
+    $("histo").innerHTML = buckets.map(function(b,i){
+      var h = Math.max(4, Math.round(counts[i] / max * 118));
+      return '<div class="col"><span class="cnt">' + counts[i] + '</span>' +
+             '<div class="bar ' + b.cls + '" style="height:' + h + 'px"></div>' +
+             '<span class="rng">' + b.label + '</span></div>';
+    }).join("");
+  }
+  function renderAttention(){
+    var worst = sortedDataset().slice(-3).reverse();
+    var check = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4m0 3v.01"/></svg>';
+    $("attentionList").innerHTML = worst.map(function(s){
+      return '<li>' + check + '<span><b style="color:var(--text)">' + esc(s.name) + '</b> — predicted ' +
+             s.score + ' (' + riskLabel(s.risk).toLowerCase() + '). ' + esc(tipsFor(s)[0]) + '</span></li>';
+    }).join("") || '<li>No students yet.</li>';
+  }
+
+  /* ================= predict form ================= */
+  var SLIDERS = [
+    { id:"pStudy", key:"study", fmt:function(v){ return v + " h"; } },
+    { id:"pSleep", key:"sleep", fmt:function(v){ return v + " h"; } },
+    { id:"pAttendance", key:"attendance", fmt:function(v){ return v + "%"; } },
+    { id:"pPrev", key:"prev", fmt:function(v){ return v; } },
+    { id:"pAssign", key:"assign", fmt:function(v){ return v + "%"; } }
+  ];
+  function readForm(){
+    var s = { name: $("pName").value.trim() };
+    SLIDERS.forEach(function(sl){ s[sl.key] = parseFloat($(sl.id).value); });
+    return s;
+  }
+  function fillPredictForm(name, p){
+    $("pName").value = name || "";
+    SLIDERS.forEach(function(sl){
+      if(p[sl.key] !== undefined) $(sl.id).value = p[sl.key];
+    });
+    syncSliderLabels(); updateLive();
+  }
+  function syncSliderLabels(){
+    SLIDERS.forEach(function(sl){
+      $(sl.id + "Val").textContent = sl.fmt($(sl.id).value);
+    });
+  }
+  function updateLive(){
+    syncSliderLabels();
+    var s = readForm(), score = predict(s);
+    $("liveScore").textContent = score;
+    $("liveGrade").textContent = "· grade " + gradeOf(score) + " · " + riskLabel(riskOf(score)).toLowerCase();
+  }
+  SLIDERS.forEach(function(sl){ $(sl.id).addEventListener("input", updateLive); });
+
+  function countUp(el, target){
+    if(reduced){ el.textContent = target; return; }
+    var start = null, dur = 900;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function runPrediction(){
+    var s = readForm();
+    var name = s.name || (currentUser ? currentUser.name : "Student");
+    var score = predict(s), grade = gradeOf(score), risk = riskOf(score);
+    $("predictErr").textContent = "";
+    $("resultName").textContent = name + "'s prediction";
+    countUp($("resultScore"), score);
+    $("gaugeArc").style.strokeDashoffset = String(302 - 302 * score / 100);
+    $("resultMeta").innerHTML =
+      '<span class="badge role">Grade ' + grade + '</span>' +
+      '<span class="badge ' + risk + '">' + riskLabel(risk) + '</span>' +
+      '<span class="badge">' + (score >= 50 ? "Likely to pass" : "Needs support to pass") + '</span>';
+    var factors = [
+      { label:"Study hours", val:s.study + " h/day", pct:Math.min(100, s.study/8*100) },
+      { label:"Attendance", val:s.attendance + "%", pct:s.attendance },
+      { label:"Previous score", val:String(s.prev), pct:s.prev },
+      { label:"Sleep", val:s.sleep + " h/night", pct:Math.min(100, s.sleep/8*100) },
+      { label:"Assignments", val:s.assign + "%", pct:s.assign }
+    ];
+    $("factorHost").innerHTML = factors.map(function(f){
+      return '<div class="factor"><div class="frow"><span>' + f.label + '</span><b>' + f.val + '</b></div>' +
+             '<div class="track"><div class="fill" style="width:0%" data-w="' + Math.round(f.pct) + '"></div></div></div>';
+    }).join("");
+    requestAnimationFrame(function(){
+      $("factorHost").querySelectorAll(".fill").forEach(function(el){
+        el.style.width = el.dataset.w + "%";
+      });
+    });
+    var check = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    $("tipsList").innerHTML = tipsFor(s).map(function(t){
+      return '<li>' + check + '<span>' + esc(t) + '</span></li>';
+    }).join("");
+    $("tipsBox").classList.remove("hidden");
+    if(window.innerWidth < 960){
+      $("resultCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"nearest" });
+    }
+  }
+  $("predictForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    runPrediction();
+  });
+  $("addToClassBtn").addEventListener("click", function(){
+    var s = readForm();
+    if(!s.name){
+      $("predictErr").textContent = "Type the student's name first, then tap Add to class list.";
+      $("pName").focus(); return;
+    }
+    $("predictErr").textContent = "";
+    var found = -1;
+    dataset.forEach(function(x,i){ if(x.name.toLowerCase() === s.name.toLowerCase()) found = i; });
+    if(found >= 0) dataset[found] = enrich(s); else dataset.push(enrich(s));
+    if(datasetName === "Demo class data") datasetName = "Class list (edited)";
+    renderAll(); runPrediction();
+    toast(s.name + (found >= 0 ? " updated in" : " added to") + " the class list — predicted " + predict(s) + ".");
+  });
+
+  /* ================= CSV upload / download ================= */
+  function parseCSV(text){
+    var rows = [], row = [], cell = "", inQuotes = false;
+    text = text.replace(/^\uFEFF/, "");
+    for(var i=0;i<text.length;i++){
+      var c = text[i], next = text[i+1];
+      if(inQuotes){
+        if(c === '"' && next === '"'){ cell += '"'; i++; }
+        else if(c === '"'){ inQuotes = false; }
+        else cell += c;
+      } else if(c === '"'){ inQuotes = true; }
+      else if(c === ","){ row.push(cell); cell = ""; }
+      else if(c === "\n" || c === "\r"){
+        if(c === "\r" && next === "\n") i++;
+        row.push(cell); cell = "";
+        if(row.some(function(v){ return v.trim() !== ""; })) rows.push(row);
+        row = [];
+      } else cell += c;
+    }
+    row.push(cell);
+    if(row.some(function(v){ return v.trim() !== ""; })) rows.push(row);
+    return rows;
+  }
+  function normHeader(h){ return h.toLowerCase().replace(/[^a-z]/g, ""); }
+  var HEADER_MAP = {
+    name:"name", studentname:"name", student:"name",
+    studyhours:"study", study:"study", studyhoursperday:"study", hoursstudied:"study",
+    attendance:"attendance", attendancepercentage:"attendance", attendancepercent:"attendance",
+    previousscore:"prev", prevscore:"prev", previousmarks:"prev", prevmarks:"prev", previous:"prev",
+    sleephours:"sleep", sleep:"sleep", sleephourspernight:"sleep",
+    assignments:"assign", assignment:"assign", assignmentscompleted:"assign",
+    assignmentpercentage:"assign", assignmentpercent:"assign"
+  };
+  function studentsFromCSV(text){
+    var rows = parseCSV(text);
+    if(rows.length < 2) return { error:"The file needs a header row plus at least one student row." };
+    var headers = rows[0].map(function(h){ return HEADER_MAP[normHeader(h)] || null; });
+    var required = ["name","study","attendance","prev","sleep","assign"];
+    var missing = required.filter(function(k){ return headers.indexOf(k) === -1; });
+    if(missing.length){
+      return { error:"Missing column(s): " + missing.join(", ") +
+        ". Use the header: name, study_hours, attendance, previous_score, sleep_hours, assignments" };
+    }
+    var students = [], skipped = 0;
+    for(var r=1;r<rows.length;r++){
+      var obj = {};
+      headers.forEach(function(key, idx){ if(key) obj[key] = (rows[r][idx] || "").trim(); });
+      var s = {
+        name: obj.name,
+        study: parseFloat(obj.study), attendance: parseFloat(obj.attendance),
+        prev: parseFloat(obj.prev), sleep: parseFloat(obj.sleep), assign: parseFloat(obj.assign)
+      };
+      if(!s.name || [s.study,s.attendance,s.prev,s.sleep,s.assign].some(function(v){ return isNaN(v); })){
+        skipped++; continue;
+      }
+      s.study = Math.max(0, Math.min(16, s.study));
+      s.sleep = Math.max(0, Math.min(14, s.sleep));
+      s.attendance = Math.max(0, Math.min(100, s.attendance));
+      s.prev = Math.max(0, Math.min(100, s.prev));
+      s.assign = Math.max(0, Math.min(100, s.assign));
+      students.push(enrich(s));
+    }
+    if(students.length === 0) return { error:"No valid student rows found. Check the numbers in your file and try again." };
+    return { students:students, skipped:skipped };
+  }
+  function handleFile(file){
+    $("uploadErr").textContent = ""; $("uploadMsg").textContent = "";
+    if(!file) return;
+    if(!/\.csv$/i.test(file.name) && file.type && file.type.indexOf("csv") === -1 && file.type.indexOf("text") === -1){
+      $("uploadErr").textContent = "Please upload a .csv file. Download the sample CSV above to see the format.";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var result = studentsFromCSV(String(reader.result || ""));
+      if(result.error){ $("uploadErr").textContent = result.error; return; }
+      dataset = result.students;
+      datasetName = "Uploaded: " + file.name;
+      renderAll();
+      var msg = dataset.length + " students loaded from " + file.name +
+        (result.skipped ? " (" + result.skipped + " incomplete row" + (result.skipped===1?"":"s") + " skipped)" : "") +
+        ". Predictions are ready in Class Overview.";
+      $("uploadMsg").textContent = msg;
+      toast("Upload complete — " + dataset.length + " students predicted.");
+      setTimeout(function(){ showView("overview"); }, 900);
+    };
+    reader.onerror = function(){ $("uploadErr").textContent = "Could not read that file. Please try again."; };
+    reader.readAsText(file);
+  }
+  var dz = $("dropzone"), fileInput = $("fileInput");
+  dz.addEventListener("click", function(){ fileInput.click(); });
+  dz.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add("drag"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove("drag"); });
+  });
+  dz.addEventListener("drop", function(e){
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if(files && files[0]) handleFile(files[0]);
+  });
+  fileInput.addEventListener("change", function(){
+    if(fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+    fileInput.value = "";
+  });
+
+  function downloadCSV(filename, text){
+    var blob = new Blob([text], { type:"text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  }
+  function csvCell(v){
+    v = String(v);
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  $("downloadSampleBtn").addEventListener("click", function(){
+    var lines = ["name,study_hours,attendance,previous_score,sleep_hours,assignments"];
+    DEMO_CLASS.forEach(function(s){
+      lines.push([s.name, s.study, s.attendance, s.prev, s.sleep, s.assign].map(csvCell).join(","));
+    });
+    downloadCSV("students_sample.csv", lines.join("\n"));
+    toast("Sample CSV downloaded — edit it with your students, then upload it back.");
+  });
+  $("downloadResultsBtn").addEventListener("click", function(){
+    var lines = ["name,study_hours,attendance,previous_score,sleep_hours,assignments,predicted_score,grade,risk_level"];
+    sortedDataset().forEach(function(s){
+      lines.push([s.name, s.study, s.attendance, s.prev, s.sleep, s.assign, s.score, s.grade, riskLabel(s.risk)].map(csvCell).join(","));
+    });
+    downloadCSV("prediction_results.csv", lines.join("\n"));
+    toast("Results CSV downloaded with predicted scores, grades and risk levels.");
+  });
+
+  /* ================= init ================= */
+  setRole("student");
+  updateLive();
+})();
+</script>
+</body>
+</html>
